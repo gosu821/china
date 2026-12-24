@@ -55,17 +55,16 @@ Dữ liệu lưu trong trình duyệt (localStorage). App chỉ gửi dữ liệ
 
 Vào ⚙ và bật **Nghe lâu hơn**. Mic sẽ không ngắt khi bạn ngừng giữa câu, mà chờ đủ số giây im lặng bạn chọn (2–15 giây) rồi mới dừng. Bấm lại nút mic để dừng ngay. Nếu dùng Whisper, mic luôn ghi cho tới khi bạn bấm dừng.
 
-## Đăng nhập Google
+## Tài khoản (tên người dùng và mật khẩu)
 
-Khi có Client ID, mở web phải đăng nhập Google. Dữ liệu học lưu trong thư mục riêng của app trên Google Drive của từng người. Chat và API key không tải lên. Tài khoản đầu tiên đăng nhập trên máy giữ dữ liệu đã có sẵn. Phiên Google dài khoảng 1 giờ, sau đó bấm nút "Đồng bộ" để lưu tiếp.
+Dữ liệu học của mỗi người lưu trong database riêng: Cloudflare Worker + D1 (gói miễn phí), code ở `server/`. Mật khẩu chỉ lưu dạng băm, không lấy lại được. Chat và API key không tải lên. Chưa bật máy chủ thì app mở không cần đăng nhập.
 
-Tạo Client ID (một lần, miễn phí):
+Bật một lần:
 
-1. Vào https://console.cloud.google.com, tạo project.
-2. APIs & Services → Library → bật **Google Drive API**.
-3. OAuth consent screen: chọn External, điền tên app và email, thêm scope `drive.appdata`, rồi Publish app.
-4. Credentials → Create credentials → OAuth client ID → **Web application**. Authorized JavaScript origins: `https://gosu821.github.io`.
-5. Đặt Client ID vào `src/config.js`, hoặc biến `VITE_GOOGLE_CLIENT_ID` trong GitHub (Settings → Secrets and variables → Actions → Variables).
+1. Tạo tài khoản ở https://dash.cloudflare.com, mở mục **Workers & Pages** một lần để có tên miền `workers.dev`.
+2. Tạo API token (My Profile → API Tokens), mẫu **Edit Cloudflare Workers**, thêm quyền **Account → D1 → Edit**.
+3. Vào GitHub repo → Settings → Secrets and variables → Actions, thêm secret `CLOUDFLARE_API_TOKEN` và `CLOUDFLARE_ACCOUNT_ID`.
+4. Vào tab Actions → **Deploy web app** → **Run workflow**.
 
 ## Cập nhật
 

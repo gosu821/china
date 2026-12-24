@@ -15,6 +15,9 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,9 +26,20 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Deploy account server (needs the Cloudflare secrets)
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          W="npx --yes wrangler@4"
+          id() { $W d1 list --json | node -e "const l=JSON.parse(require('fs').readFileSync(0));console.log((l.find(d=>d.name==='han-ngu-noi')||{}).uuid||'')"; }
+          DB=$(id)
+          if [ -z "$DB" ]; then $W d1 create han-ngu-noi; DB=$(id); fi
+          printf '\n[[d1_databases]]\nbinding = "DB"\ndatabase_name = "han-ngu-noi"\ndatabase_id = "%s"\n' "$DB" >> wrangler.toml
+          $W d1 execute han-ngu-noi --remote --yes --file=server/schema.sql
+          $W deploy | tee deploy.log
+          URL=$(grep -o 'https://[a-z0-9.-]*\.workers\.dev' deploy.log | head -1)
+          test -n "$URL"
+          echo "VITE_API_URL=$URL" >> "$GITHUB_ENV"
       - run: npm run build
-        env:
-          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
       - name: Publish dist to gh-pages
         run: |
           cd dist
