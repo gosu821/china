@@ -1,0 +1,153 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import App from './App';
+
+const words = [
+  { level: 1, lesson: 1, hanzi: '你好', pinyin: 'nǐ hǎo', meaning: 'Xin chào', example: { hanzi: '你好！', vi: 'Chào!' } },
+  { level: 1, lesson: 2, hanzi: '吃', pinyin: 'chī', meaning: 'Ăn', example: { hanzi: '我吃饭。', vi: 'Tôi ăn cơm.' } },
+  { level: 1, lesson: 2, hanzi: '饭', pinyin: 'fàn', meaning: 'Cơm', example: { hanzi: '吃饭。', vi: 'Ăn cơm.' } }
+];
+
+const hanziOf = (el) => Array.from(el.textContent).filter((c) => /\p{Script=Han}/u.test(c)).join('');
+
+const chatJson = {
+  topic: 'Ăn uống',
+  reply: { hanzi: '你吃什么了？', vi: 'Bạn ăn gì rồi?' },
+  correction: { hanzi: '我吃饭了。', vi: 'Tôi ăn cơm rồi.', note: 'Thêm 了 để nói việc đã xong.' },
+  newWords: [{ word: '什么', pinyin: 'shénme', vi: 'cái gì' }],
+  suggestions: [{ hanzi: '我吃了米饭。', vi: 'Tôi ăn cơm rồi.' }]
+};
+const teachJson = { hanzi: '我想喝奶茶', vi: 'Tôi muốn uống trà sữa', words: [{ word: '奶茶', pinyin: 'nǎichá', vi: 'trà sữa' }], note: '' };
+const topicJson = {
+  topic: 'Ăn uống',
+  words: [
+    { word: '米饭', pinyin: 'mǐfàn', vi: 'cơm', example: '我要米饭。', exampleVi: 'Tôi muốn cơm.' },
+    { word: '面条', pinyin: 'miàntiáo', vi: 'mì', example: '我喜欢面条。', exampleVi: 'Tôi thích mì.' }
+  ]
+};
+
+const fakeAi = () =>
+  vi.fn(async (messages) => {
+    const sys = messages[0].content;
+    if (sys.includes('chưa biết nói')) return JSON.stringify(teachJson);
+    if (sys.includes('Soạn')) return '```json\n' + JSON.stringify(topicJson) + '\n```';
+    return JSON.stringify(chatJson);
+  });
+
+beforeEach(() => localStorage.clear());
+
+const sendText = (text) => {
+  fireEvent.change(screen.getByPlaceholderText(/Gõ/), { target: { value: text } });
+  fireEvent.click(screen.getByRole('button', { name: 'Gửi' }));
+};
+
+describe('Speak tab', () => {
+  it('opens on the speak tab with a greeting', () => {
+    render(<App ai={fakeAi()} words={words} />);
+    expect(screen.getByRole('tab', { name: /Nói/, selected: true })).toBeInTheDocument();
+    expect(screen.getByTestId('chat')).toBeInTheDocument();
+  });
+
+  it('sends a Chinese message and shows the AI reply with translation and correction', async () => {
+    const ai = fakeAi();
+    render(<App ai={ai} words={words} />);
+    sendText('我吃饭');
+    const chat = screen.getByTestId('chat');
+    await waitFor(() => expect(screen.getByText('Bạn ăn gì rồi?')).toBeInTheDocument());
+    expect(hanziOf(chat)).toContain('我吃饭');
+    expect(hanziOf(chat)).toContain('你吃什么了');
+    expect(screen.getByText(/Thêm 了 để nói việc đã xong/)).toBeInTheDocument();
+    const lastCall = ai.mock.calls[0][0];
+    expect(lastCall.at(-1)).toEqual({ role: 'user', content: '我吃饭' });
+  });
+
+  it('Vietnamese mode: teaches the sentence, then sends it into the chat', async () => {
+    const ai = fakeAi();
+    render(<App ai={ai} words={words} />);
+    fireEvent.click(screen.getByRole('button', { name: /Nói Việt/ }));
+    sendText('Tôi muốn uống trà sữa');
+    const card = await screen.findByTestId('teach-card');
+    expect(hanziOf(card).startsWith('我想喝奶茶')).toBe(true);
+    expect(within(card).getByText('Tôi muốn uống trà sữa')).toBeInTheDocument();
+    fireEvent.click(within(card).getByRole('button', { name: /Gửi câu này/ }));
+    await waitFor(() => expect(screen.queryByTestId('teach-card')).toBeNull());
+    await waitFor(() => expect(screen.getByText('Bạn ăn gì rồi?')).toBeInTheDocument());
+    const chatCall = ai.mock.calls.find((c) => !c[0][0].content.includes('chưa biết nói'));
+    expect(chatCall[0].at(-1)).toEqual({ role: 'user', content: '我想喝奶茶' });
+  });
+
+  it('opens a topic word pack when the AI detects a topic, and saves all to the notebook', async () => {
+    render(<App ai={fakeAi()} words={words} />);
+    sendText('我吃饭');
+    const pack = await screen.findByTestId('topic-pack');
+    expect(within(pack).getByText(/Ăn uống/)).toBeInTheDocument();
+    await waitFor(() => expect(hanziOf(pack)).toContain('米饭'));
+    expect(hanziOf(pack)).toContain('面条');
+    fireEvent.click(within(pack).getByRole('button', { name: /Lưu tất cả/ }));
+    expect(screen.getByRole('tab', { name: /Sổ chữ/ })).toHaveTextContent('2');
+  });
+
+  it('asks to set up AI when no AI is configured', async () => {
+    render(<App words={words} />);
+    sendText('你好');
+    expect(await screen.findByText(/Chưa cài AI/)).toBeInTheDocument();
+  });
+
+  it('opens the word card when tapping a word in the reply, and can save it', async () => {
+    render(<App ai={fakeAi()} words={words} />);
+    sendText('我吃饭');
+    await screen.findByText('Bạn ăn gì rồi?');
+    const chat = screen.getByTestId('chat');
+    fireEvent.click(within(chat).getAllByRole('button', { name: '什么' })[0]);
+    const card = await screen.findByTestId('word-card');
+    expect(within(card).getByText('cái gì')).toBeInTheDocument();
+    fireEvent.click(within(card).getByRole('button', { name: /Lưu vào sổ/ }));
+    expect(screen.getByRole('tab', { name: /Sổ chữ/ })).toHaveTextContent('1');
+  });
+});
+
+describe('HSK level', () => {
+  it('lets the user pick HSK 1-9 or free mode and sends it to the AI', async () => {
+    const ai = fakeAi();
+    render(<App ai={ai} words={words} />);
+    fireEvent.change(screen.getByLabelText('Cấp độ'), { target: { value: 'free' } });
+    sendText('你好');
+    await waitFor(() => expect(ai).toHaveBeenCalled());
+    expect(ai.mock.calls[0][0][0].content).toMatch(/không giới hạn/);
+  });
+});
+
+describe('Settings', () => {
+  it('fills base URL and model from a preset and keeps a custom API key', async () => {
+    render(<App words={words} />);
+    fireEvent.click(screen.getByRole('button', { name: /Cài đặt AI/ }));
+    const dlg = screen.getByRole('dialog');
+    fireEvent.change(within(dlg).getByLabelText('Nhà cung cấp'), { target: { value: 'openai' } });
+    expect(within(dlg).getByLabelText('Base URL')).toHaveValue('https://api.openai.com/v1');
+    fireEvent.change(within(dlg).getByLabelText('Base URL'), { target: { value: 'https://my-agent.example/v1' } });
+    fireEvent.change(within(dlg).getByLabelText('API Key'), { target: { value: 'sk-test' } });
+    fireEvent.change(within(dlg).getByLabelText('Model'), { target: { value: 'my-agent' } });
+    fireEvent.click(within(dlg).getByRole('button', { name: 'Lưu' }));
+    const saved = JSON.parse(localStorage.getItem('hnn:settings'));
+    expect(saved.baseUrl).toBe('https://my-agent.example/v1');
+    expect(saved.apiKey).toBe('sk-test');
+    expect(saved.model).toBe('my-agent');
+  });
+});
+
+describe('Notebook', () => {
+  it('reviews due words: remembered moves the word out of today', async () => {
+    localStorage.setItem(
+      'hnn:notebook',
+      JSON.stringify([{ hanzi: '米饭', pinyin: 'mǐfàn', meaning: 'cơm', box: 0, due: 0, addedAt: 0 }])
+    );
+    render(<App ai={fakeAi()} words={words} />);
+    fireEvent.click(screen.getByRole('tab', { name: /Sổ chữ/ }));
+    expect(screen.getByText(/1 từ cần ôn/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Bắt đầu ôn/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Xem nghĩa/ }));
+    expect(screen.getByText('cơm')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Nhớ/ }));
+    expect(screen.getByText(/0 từ cần ôn/)).toBeInTheDocument();
+  });
+});

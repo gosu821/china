@@ -1,0 +1,180 @@
+import React, { useState } from 'react';
+import { X, RefreshCw, CheckCircle2, AlertCircle } from 'lucide-react';
+import { useApp, DEFAULT_SETTINGS } from '../state';
+import { PRESETS, listModels, chatCompletion } from '../lib/aiClient';
+
+const Field = ({ label, id, children, hint }) => (
+  <div className="space-y-1">
+    <label htmlFor={id} className="block text-xs font-semibold text-slate-700">
+      {label}
+    </label>
+    {children}
+    {hint && <p className="text-[11px] text-slate-400">{hint}</p>}
+  </div>
+);
+
+const inputCls = 'w-full h-10 px-3 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:border-red-500';
+
+export default function SettingsModal() {
+  const { settings, setSettings, setShowSettings } = useApp();
+  const [d, setD] = useState({ ...DEFAULT_SETTINGS, ...settings });
+  const [models, setModels] = useState([]);
+  const [status, setStatus] = useState(null); // {ok, msg}
+  const [busy, setBusy] = useState(false);
+  const set = (k, v) => setD((p) => ({ ...p, [k]: v }));
+
+  const pickPreset = (id) => {
+    const p = PRESETS.find((x) => x.id === id);
+    setD((prev) => ({
+      ...prev,
+      preset: id,
+      baseUrl: p.baseUrl || prev.baseUrl,
+      model: p.model || prev.model,
+      sttModel: p.sttModel ?? prev.sttModel
+    }));
+    setModels([]);
+    setStatus(null);
+  };
+
+  const loadModels = async () => {
+    setBusy(true);
+    setStatus(null);
+    try {
+      const ids = await listModels({ baseUrl: d.baseUrl, apiKey: d.apiKey });
+      setModels(ids);
+      setStatus({ ok: true, msg: `Tìm thấy ${ids.length} model` });
+    } catch (e) {
+      setStatus({ ok: false, msg: e.message.includes('Failed to fetch') ? 'Không kết nối được (sai URL hoặc nhà cung cấp chặn gọi từ trình duyệt - CORS)' : e.message });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const test = async () => {
+    setBusy(true);
+    setStatus(null);
+    try {
+      const out = await chatCompletion({
+        baseUrl: d.baseUrl,
+        apiKey: d.apiKey,
+        model: d.model,
+        messages: [{ role: 'user', content: 'Trả lời đúng 2 chữ: 你好' }]
+      });
+      setStatus({ ok: true, msg: `Kết nối tốt. AI trả lời: ${out.slice(0, 40)}` });
+    } catch (e) {
+      setStatus({ ok: false, msg: e.message.includes('Failed to fetch') ? 'Không kết nối được (sai URL hoặc bị chặn CORS)' : e.message });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const save = () => {
+    setSettings(d);
+    setShowSettings(false);
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center" onClick={() => setShowSettings(false)}>
+      <div
+        role="dialog"
+        aria-label="Cài đặt"
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 space-y-3 max-h-[92dvh] overflow-y-auto"
+      >
+        <div className="flex items-center justify-between">
+          <h2 className="font-bold text-slate-900">⚙ Cài đặt AI & giọng nói</h2>
+          <button type="button" aria-label="Đóng" onClick={() => setShowSettings(false)} className="p-1.5 rounded-lg bg-slate-100">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <p className="text-[11px] text-slate-500 bg-slate-50 rounded-lg p-2">
+          Dùng được mọi AI theo chuẩn OpenAI (<code>/chat/completions</code>): OpenAI, Groq, Gemini, OpenRouter, DeepSeek, Ollama,
+          hoặc AI agent riêng của bạn. Key chỉ lưu trên máy này.
+        </p>
+
+        <Field label="Nhà cung cấp" id="preset">
+          <select id="preset" className={inputCls} value={d.preset} onChange={(e) => pickPreset(e.target.value)}>
+            {PRESETS.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Base URL" id="baseUrl" hint="Ví dụ: https://api.openai.com/v1 — app tự gọi {Base URL}/chat/completions">
+          <input id="baseUrl" className={inputCls} value={d.baseUrl} onChange={(e) => set('baseUrl', e.target.value)} placeholder="https://.../v1" />
+        </Field>
+        <Field label="API Key" id="apiKey" hint="Để trống nếu chạy AI trên máy (Ollama) hoặc proxy không cần key.">
+          <input id="apiKey" type="password" autoComplete="off" className={inputCls} value={d.apiKey} onChange={(e) => set('apiKey', e.target.value)} placeholder="sk-..." />
+        </Field>
+        <Field label="Model" id="model">
+          <input id="model" list="model-list" className={inputCls} value={d.model} onChange={(e) => set('model', e.target.value)} placeholder="tên model" />
+          <datalist id="model-list">
+            {models.map((m) => (
+              <option key={m} value={m} />
+            ))}
+          </datalist>
+        </Field>
+        <div className="flex gap-2">
+          <button type="button" onClick={loadModels} disabled={busy} className="flex-1 py-2 rounded-xl bg-slate-100 text-xs font-semibold">
+            Tải danh sách model
+          </button>
+          <button type="button" onClick={test} disabled={busy} className="flex-1 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1">
+            {busy && <RefreshCw className="w-3 h-3 animate-spin" />} Kiểm tra kết nối
+          </button>
+        </div>
+        {status && (
+          <p className={`text-xs flex items-start gap-1 ${status.ok ? 'text-emerald-700' : 'text-red-600'}`}>
+            {status.ok ? <CheckCircle2 className="w-3.5 h-3.5 shrink-0" /> : <AlertCircle className="w-3.5 h-3.5 shrink-0" />} {status.msg}
+          </p>
+        )}
+
+        <hr />
+        <h3 className="text-xs font-bold text-slate-800">🎤 Nhận giọng nói</h3>
+        <Field label="Cách nhận giọng" id="sttPrefer" hint="Safari/iPhone không có nhận giọng sẵn: chọn Whisper và nhập model bên dưới.">
+          <select id="sttPrefer" className={inputCls} value={d.sttPrefer} onChange={(e) => set('sttPrefer', e.target.value)}>
+            <option value="auto">Tự động (trình duyệt, thiếu thì dùng Whisper)</option>
+            <option value="whisper">Luôn dùng Whisper qua API</option>
+          </select>
+        </Field>
+        <Field label="Model Whisper" id="sttModel" hint="Groq: whisper-large-v3 · OpenAI: whisper-1. Để trống nếu không dùng.">
+          <input id="sttModel" className={inputCls} value={d.sttModel} onChange={(e) => set('sttModel', e.target.value)} />
+        </Field>
+        <Field label="Base URL Whisper (tùy chọn)" id="sttBaseUrl" hint="Để trống = dùng chung Base URL ở trên.">
+          <input id="sttBaseUrl" className={inputCls} value={d.sttBaseUrl} onChange={(e) => set('sttBaseUrl', e.target.value)} />
+        </Field>
+        <Field label="API Key Whisper (tùy chọn)" id="sttApiKey">
+          <input id="sttApiKey" type="password" className={inputCls} value={d.sttApiKey} onChange={(e) => set('sttApiKey', e.target.value)} />
+        </Field>
+
+        <hr />
+        <h3 className="text-xs font-bold text-slate-800">📖 Hiển thị & học</h3>
+        <Field label="Pinyin" id="pinyinMode">
+          <select id="pinyinMode" className={inputCls} value={d.pinyinMode} onChange={(e) => set('pinyinMode', e.target.value)}>
+            <option value="all">Hiện trên mọi chữ</option>
+            <option value="new">Chỉ hiện trên chữ mới</option>
+            <option value="none">Ẩn hết (luyện đọc chữ)</option>
+          </select>
+        </Field>
+        <Field label={`Tốc độ đọc: ${d.rate}`} id="rate">
+          <input id="rate" type="range" min="0.5" max="1.2" step="0.05" value={d.rate} onChange={(e) => set('rate', Number(e.target.value))} className="w-full" />
+        </Field>
+        {[
+          ['showVi', 'Hiện nghĩa tiếng Việt dưới câu AI'],
+          ['autoSpeak', 'Tự đọc to câu trả lời của AI'],
+          ['autoTopicPack', 'Tự mở bộ từ mới theo chủ đề đang nói'],
+          ['autoHomework', 'Tự giao bài tập về nhà khi online']
+        ].map(([k, label]) => (
+          <label key={k} className="flex items-center gap-2 text-sm text-slate-700">
+            <input type="checkbox" checked={!!d[k]} onChange={(e) => set(k, e.target.checked)} className="w-4 h-4 accent-red-600" /> {label}
+          </label>
+        ))}
+
+        <button type="button" onClick={save} className="w-full py-2.5 rounded-xl bg-red-600 text-white font-bold">
+          Lưu
+        </button>
+      </div>
+    </div>
+  );
+}
