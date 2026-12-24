@@ -83,34 +83,87 @@ export const recorderAvailable = () =>
  * Start listening. Returns { stop } — call stop() to end and get onFinal.
  * engine: 'browser' | 'whisper'
  */
-export function startListening({ engine, lang = 'zh-CN', ai, onPartial, onFinal, onError }) {
+export function startListening({ engine, lang = 'zh-CN', ai, onPartial, onFinal, onError, holdMs = 0, maxMs = 90000 }) {
   if (engine === 'browser') {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const rec = new SR();
-    rec.lang = lang;
-    rec.continuous = false;
-    rec.interimResults = true;
+    const long = holdMs > 0;
+    let committed = ''; // text from earlier sessions (long listen restarts the recognizer)
     let latest = '';
     let done = false;
-    rec.onresult = (e) => {
-      let t = '';
-      for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
-      latest = t;
-      onPartial?.(t);
-    };
-    rec.onerror = (e) => {
-      if (e.error === 'no-speech' || e.error === 'aborted') return;
+    let stopping = false;
+    let rec = null;
+    let lastHeard = Date.now();
+    const began = Date.now();
+    let timer = null;
+
+    const finish = () => {
+      if (done) return;
       done = true;
-      onError?.(new Error(e.error === 'not-allowed' ? 'Chưa cho phép micro' : `Lỗi micro: ${e.error}`));
+      clearInterval(timer);
+      onFinal?.(committed + latest);
     };
-    rec.onend = () => {
-      if (!done) {
+
+    const open = () => {
+      rec = new SR();
+      rec.lang = lang;
+      rec.continuous = long;
+      rec.interimResults = true;
+      latest = '';
+      rec.onresult = (e) => {
+        let t = '';
+        for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
+        latest = t;
+        lastHeard = Date.now();
+        onPartial?.(committed + t);
+      };
+      rec.onerror = (e) => {
+        if (e.error === 'no-speech' || e.error === 'aborted') return;
         done = true;
-        onFinal?.(latest);
+        clearInterval(timer);
+        onError?.(new Error(e.error === 'not-allowed' ? 'Chưa cho phép micro' : `Lỗi micro: ${e.error}`));
+      };
+      rec.onend = () => {
+        if (done) return;
+        const now = Date.now();
+        if (long && !stopping && now - lastHeard < holdMs && now - began < maxMs) {
+          // browser cut off after a pause: keep what we have and listen again
+          committed += latest;
+          try {
+            open();
+            return;
+          } catch {
+            /* fall through to finish */
+          }
+        }
+        finish();
+      };
+      rec.start();
+    };
+
+    open();
+    if (long) {
+      timer = setInterval(() => {
+        const now = Date.now();
+        if (now - lastHeard >= holdMs || now - began >= maxMs) {
+          stopping = true;
+          try {
+            rec.stop();
+          } catch {
+            finish();
+          }
+        }
+      }, 250);
+    }
+    return {
+      stop: () => {
+        stopping = true;
+        try {
+          rec.stop();
+        } catch {
+          finish();
+        }
       }
     };
-    rec.start();
-    return { stop: () => rec.stop() };
   }
 
   // Whisper via MediaRecorder

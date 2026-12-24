@@ -161,6 +161,14 @@ export default function SettingsModal() {
             <option value="none">Ẩn hết (luyện đọc chữ)</option>
           </select>
         </Field>
+        <label className="flex items-center gap-2 text-sm text-slate-700">
+          <input type="checkbox" checked={!!d.longListen} onChange={(e) => set('longListen', e.target.checked)} className="w-4 h-4 accent-red-600" /> 🎙 Nghe lâu hơn (không ngắt khi bạn ngừng giữa câu)
+        </label>
+        {d.longListen && (
+          <Field label={`Chờ im lặng: ${d.silenceSec} giây rồi mới dừng`} id="silenceSec" hint="Bấm lại nút mic để dừng ngay. Với Whisper, mic luôn ghi đến khi bạn bấm dừng.">
+            <input id="silenceSec" type="range" min="2" max="15" step="1" value={d.silenceSec} onChange={(e) => set('silenceSec', Number(e.target.value))} className="w-full" />
+          </Field>
+        )}
         <Field label={`Tốc độ đọc: ${d.rate}`} id="rate">
           <input id="rate" type="range" min="0.5" max="1.2" step="0.05" value={d.rate} onChange={(e) => set('rate', Number(e.target.value))} className="w-full" />
         </Field>

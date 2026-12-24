@@ -19,6 +19,8 @@ export const DEFAULT_SETTINGS = {
   showVi: true,
   rate: 0.9,
   autoSpeak: true,
+  longListen: false,
+  silenceSec: 4,
   autoTopicPack: true,
   autoHomework: true,
   syncToken: '',
