@@ -22,6 +22,8 @@ App PWA học tiếng Trung **qua nói chuyện**. Học chữ ngay lúc nói. D
 
 **Các tab khác:** Sổ chữ (ôn theo lịch, ngắt quãng 1, 3, 7, 14... ngày), Từ vựng (thẻ từ HSK 1–4), Nghe (nghe câu chọn nghĩa, rồi nói theo), Đọc (bài khóa, đọc từng dòng để chấm), Quiz (điền từ, rồi đọc to cả câu).
 
+**Từ mới mỗi ngày và Bảng phiên âm** (trong tab Từ vựng): mỗi ngày 5 từ mới theo cấp đang chọn (HSK 1–4 lấy từ giáo trình; HSK 5–9 và Tự do do AI chọn). Bảng phiên âm xếp theo âm đầu, chạm một âm để nghe, xem từ và đọc lại.
+
 **Cấp độ:** HSK 1–9 hoặc **Tự do** (nói như với người bản xứ). Giáo trình có sẵn HSK 1–4 (1.831 từ). Từ cấp 5 trở lên, AI lo phần từ vựng.
 
 ## Cài AI (⚙)
