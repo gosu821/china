@@ -26,9 +26,19 @@ const topicJson = {
   ]
 };
 
+const homeworkJson = {
+  title: 'Luyện nói về ăn uống',
+  tasks: [
+    { type: 'repeat', prompt: 'Đọc to câu này', hanzi: '我喜欢吃米饭。', vi: 'Tôi thích ăn cơm.' },
+    { type: 'translate', prompt: 'Tôi muốn một bát mì', hanzi: '我要一碗面条。', vi: 'Tôi muốn một bát mì' },
+    { type: 'answer', prompt: 'Trả lời câu hỏi', question: '你早饭吃什么？', hanzi: '我早饭吃包子。', vi: 'Bữa sáng tôi ăn bánh bao.' }
+  ]
+};
+
 const fakeAi = () =>
   vi.fn(async (messages) => {
     const sys = messages[0].content;
+    if (sys.includes('giao bài tập về nhà')) return JSON.stringify(homeworkJson);
     if (sys.includes('chưa biết nói')) return JSON.stringify(teachJson);
     if (sys.includes('Soạn')) return '```json\n' + JSON.stringify(topicJson) + '\n```';
     return JSON.stringify(chatJson);
@@ -149,5 +159,58 @@ describe('Notebook', () => {
     expect(screen.getByText('cơm')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Nhớ/ }));
     expect(screen.getByText(/0 từ cần ôn/)).toBeInTheDocument();
+  });
+});
+
+describe('Homework', () => {
+  it('assigns speaking homework when opened online with none for today', async () => {
+    const ai = fakeAi();
+    render(<App ai={ai} words={words} />);
+    fireEvent.click(screen.getByRole('button', { name: /Bài tập về nhà/ }));
+    const panel = await screen.findByTestId('homework');
+    await waitFor(() => expect(within(panel).getByText('Luyện nói về ăn uống')).toBeInTheDocument());
+    expect(within(panel).getByText(/0\/3/)).toBeInTheDocument();
+    expect(ai.mock.calls[0][0][0].content).toContain('giao bài tập về nhà');
+  });
+
+  it('hides the answer of a translate task until asked', async () => {
+    render(<App ai={fakeAi()} words={words} />);
+    fireEvent.click(screen.getByRole('button', { name: /Bài tập về nhà/ }));
+    const panel = await screen.findByTestId('homework');
+    const task = await within(panel).findByTestId('task-translate');
+    expect(within(task).getByText('Tôi muốn một bát mì')).toBeInTheDocument();
+    expect(hanziOf(task)).not.toContain('我要一碗面条');
+    fireEvent.click(within(task).getByRole('button', { name: /Xem đáp án/ }));
+    expect(hanziOf(task)).toContain('我要一碗面条');
+  });
+
+  it('shows the question for answer tasks', async () => {
+    render(<App ai={fakeAi()} words={words} />);
+    fireEvent.click(screen.getByRole('button', { name: /Bài tập về nhà/ }));
+    const task = await screen.findByTestId('task-answer');
+    expect(hanziOf(task)).toContain('你早饭吃什么');
+    expect(hanziOf(task)).not.toContain('我早饭吃包子');
+  });
+
+  it('auto-assigns in the background after 4 messages today', async () => {
+    const ai = fakeAi();
+    render(<App ai={ai} words={words} />);
+    for (const t of ['你好', '我吃饭', '我喜欢米饭', '谢谢']) {
+      sendText(t);
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Gửi' })).toBeInTheDocument());
+      await waitFor(() => expect(screen.queryByText(/đang trả lời/)).toBeNull());
+    }
+    await waitFor(() => expect(ai.mock.calls.some((c) => c[0][0].content.includes('giao bài tập về nhà'))).toBe(true));
+    await waitFor(() => expect(screen.getByRole('button', { name: /Bài tập về nhà/ })).toHaveTextContent('0/3'));
+  });
+
+  it('does not assign when offline and says so', async () => {
+    const spy = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    const ai = fakeAi();
+    render(<App ai={ai} words={words} />);
+    fireEvent.click(screen.getByRole('button', { name: /Bài tập về nhà/ }));
+    expect(await screen.findByText(/Đang offline/)).toBeInTheDocument();
+    expect(ai).not.toHaveBeenCalled();
+    spy.mockRestore();
   });
 });

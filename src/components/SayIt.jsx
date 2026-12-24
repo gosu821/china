@@ -10,12 +10,12 @@ import Sentence from './Sentence';
  * Show a Chinese target sentence, let the learner listen and read it aloud,
  * then color each char by pronunciation. onScored(result, spokenText) fires after each try.
  */
-export default function SayIt({ target, onScored, size = 'text-2xl', compact = false }) {
+export default function SayIt({ target, onScored, size = 'text-2xl', compact = false, hideTarget = false, grade }) {
   const { dict, newChars, settings, openWord } = useApp();
   const [result, setResult] = useState(null);
   const [heard, setHeard] = useState('');
   const mic = useMic((text) => {
-    const r = compareSpoken(target, text);
+    const r = grade ? grade(text) : compareSpoken(target, text);
     setHeard(text);
     setResult(r);
     onScored?.(r, text);
@@ -24,6 +24,9 @@ export default function SayIt({ target, onScored, size = 'text-2xl', compact = f
 
   return (
     <div className="space-y-2">
+      {hideTarget ? (
+        <p className="text-2xl tracking-widest text-slate-300 select-none">{'？'.repeat(Math.min(Array.from(target).length, 8))}</p>
+      ) : (
       <Sentence
         text={target}
         dict={dict}
@@ -33,7 +36,9 @@ export default function SayIt({ target, onScored, size = 'text-2xl', compact = f
         onTap={openWord}
         size={size}
       />
+      )}
       <div className={`flex gap-2 ${compact ? '' : 'pt-1'}`}>
+        {!hideTarget && (
         <button
           type="button"
           onClick={() => speak(target, { rate: settings.rate })}
@@ -41,6 +46,7 @@ export default function SayIt({ target, onScored, size = 'text-2xl', compact = f
         >
           <Volume2 className="w-4 h-4" /> Nghe mẫu
         </button>
+        )}
         <button
           type="button"
           onClick={() => mic.toggle('zh-CN')}
@@ -48,7 +54,7 @@ export default function SayIt({ target, onScored, size = 'text-2xl', compact = f
             mic.listening ? 'bg-red-600 text-white animate-pulse' : 'bg-slate-800 text-white'
           }`}
         >
-          <Mic className="w-4 h-4" /> {mic.listening ? 'Đang nghe... (chạm để dừng)' : 'Đọc lại để chấm'}
+          <Mic className="w-4 h-4" /> {mic.listening ? 'Đang nghe... (chạm để dừng)' : hideTarget ? 'Nói câu trả lời' : 'Đọc lại để chấm'}
         </button>
       </div>
       {mic.partial && <p className="text-xs text-slate-500">🎧 {mic.partial}</p>}

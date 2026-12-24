@@ -8,6 +8,25 @@ import { speak } from '../lib/speech';
 import Sentence from '../components/Sentence';
 import SayIt from '../components/SayIt';
 import HomeworkPanel from '../components/HomeworkPanel';
+import { buildHomeworkMessages, normalizeHomework, recordAttempt, progress, shouldAutoAssign } from '../lib/homework';
+
+function useOnline() {
+  const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine !== false));
+  useEffect(() => {
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
+    window.addEventListener('online', on);
+    window.addEventListener('offline', off);
+    return () => {
+      window.removeEventListener('online', on);
+      window.removeEventListener('offline', off);
+    };
+  }, []);
+  return online;
+}
+
+const isToday = (ms) => ms && new Date(ms).toDateString() === new Date().toDateString();
+const HOMEWORK_AFTER_TURNS = 4;
 
 const GREETING = {
   role: 'ai',
@@ -191,7 +210,7 @@ function Message({ m, isLast, onSuggestion }) {
 
 export default function SpeakTab() {
   const app = useApp();
-  const { settings, level, savedWords, knownSample, askJson, addEntries, topicPacks, setTopicPacks, setShowSettings } = app;
+  const { settings, level, savedWords, knownSample, askJson, addEntries, topicPacks, setTopicPacks, setShowSettings, aiReady } = app;
   const [messages, setMessages] = usePersistentState('chat', [GREETING]);
   const [mode, setMode] = useState('zh'); // zh | vi
   const [input, setInput] = useState('');
@@ -206,6 +225,36 @@ export default function SpeakTab() {
   const endRef = useRef(null);
   const msgsRef = useRef(messages);
   msgsRef.current = messages;
+  const online = useOnline();
+  const [hw, setHw] = usePersistentState('homework', null);
+  const [hwState, setHwState] = useState({ assigning: false, error: '' });
+  const hwBusy = useRef(false);
+
+  const assignHomework = useCallback(async () => {
+    if (hwBusy.current) return;
+    hwBusy.current = true;
+    setHwState({ assigning: true, error: '' });
+    try {
+      const { json } = await askJson(
+        buildHomeworkMessages({ level, history: msgsRef.current, savedWords, topic: manualTopic || topic, count: 6 })
+      );
+      const next = normalizeHomework(json, Date.now());
+      if (!next) throw new Error('AI soạn bài chưa đúng định dạng, bấm “Giao bài mới” để thử lại.');
+      setHw(next);
+      setHwState({ assigning: false, error: '' });
+    } catch (e) {
+      setHwState({ assigning: false, error: e.message });
+    } finally {
+      hwBusy.current = false;
+    }
+  }, [askJson, level, savedWords, manualTopic, topic, setHw]);
+
+  const canAutoAssign = settings.autoHomework && aiReady && shouldAutoAssign({ homework: hw, online, now: Date.now() });
+
+  useEffect(() => {
+    if (view === 'homework' && canAutoAssign) assignHomework();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'end' });
@@ -239,8 +288,9 @@ export default function SpeakTab() {
   const sendChinese = async (text, extra = {}) => {
     const msg = text.trim();
     if (!msg || loading) return;
-    const history = [...msgsRef.current.filter((m) => m.role !== 'error'), { role: 'user', hanzi: msg, ...extra }];
-    setMessages((prev) => [...prev, { role: 'user', hanzi: msg, ...extra }]);
+    const userMsg = { role: 'user', hanzi: msg, at: Date.now(), ...extra };
+    const history = [...msgsRef.current.filter((m) => m.role !== 'error'), userMsg];
+    setMessages((prev) => [...prev, userMsg]);
     setInput('');
     setPractice(null);
     setLoading(true);
@@ -252,6 +302,8 @@ export default function SpeakTab() {
       addEntries(r.newWords);
       setMessages((prev) => [...prev, { role: 'ai', hanzi: r.reply.hanzi, vi: r.reply.vi, correction: r.correction, suggestions: r.suggestions, newWords: r.newWords }]);
       if (settings.autoSpeak) speak(r.reply.hanzi, { rate: settings.rate });
+      const todayTurns = history.filter((m) => m.role === 'user' && isToday(m.at)).length;
+      if (todayTurns >= HOMEWORK_AFTER_TURNS && canAutoAssign) assignHomework();
       const t = manualTopic || r.topic;
       if (t && t !== topic) {
         setTopic(t);
@@ -315,7 +367,7 @@ export default function SpeakTab() {
       <div className="grid grid-cols-2 gap-1 bg-slate-200/80 p-1 rounded-xl">
         {[
           ['chat', '💬 Nói chuyện'],
-          ['homework', '📝 Bài tập về nhà']
+          ['homework', `📝 Bài tập về nhà${hw ? ` (${progress(hw).done}/${progress(hw).total})` : ''}`]
         ].map(([id, label]) => (
           <button key={id} type="button" onClick={() => setView(id)} className={`py-1.5 rounded-lg text-xs font-semibold ${view === id ? 'bg-white text-red-700 shadow-sm' : 'text-slate-600'}`}>
             {label}
@@ -324,7 +376,14 @@ export default function SpeakTab() {
       </div>
 
       {view === 'homework' ? (
-        <HomeworkPanel messages={messages} />
+        <HomeworkPanel
+          hw={hw}
+          online={online}
+          assigning={hwState.assigning}
+          error={hwState.error}
+          onAssign={assignHomework}
+          onScore={(id, score, spoken) => setHw((h) => (h ? recordAttempt(h, id, score, spoken) : h))}
+        />
       ) : (
         <>
           <div className="flex items-center gap-2 text-xs">
