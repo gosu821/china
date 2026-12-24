@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Volume2, BookmarkPlus, Check } from 'lucide-react';
 import { useApp } from '../state';
 import { dataLevel } from '../lib/hskText';
@@ -11,12 +11,15 @@ export default function VocabTab() {
   const { words, level, dict, newChars, settings, openWord, saveWord, notebook } = useApp();
   const lv = dataLevel(level);
   const [lesson, setLesson] = useState(0);
-  const [idx, setIdx] = useState(0);
+  // The position belongs to one level + lesson; another selection starts at card 1.
+  const pick = `${lv}:${lesson}`;
+  const [pos, setPos] = useState({ pick, i: 0 });
+  const idx = pos.pick === pick ? pos.i : 0;
+  const setIdx = (next) => setPos((p) => ({ pick, i: next(p.pick === pick ? p.i : 0) }));
   const [showMeaning, setShowMeaning] = useState(true);
   const levelWords = useMemo(() => words.filter((w) => w.level === lv), [words, lv]);
   const lessons = useMemo(() => Array.from(new Set(levelWords.map((w) => w.lesson))).sort((a, b) => a - b), [levelWords]);
   const list = useMemo(() => levelWords.filter((w) => !lesson || w.lesson === lesson), [levelWords, lesson]);
-  useEffect(() => setIdx(0), [lesson, lv]);
 
   if (!words.length) return <p className="text-center text-sm text-slate-400 py-10">Đang tải từ vựng...</p>;
   const w = list[idx % Math.max(list.length, 1)];
