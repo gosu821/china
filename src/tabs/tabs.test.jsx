@@ -95,3 +95,12 @@ describe('Quiz progress', () => {
     expect(within(quiz).getByText(/Điểm: 0/)).toBeInTheDocument();
   });
 });
+
+describe('Pinyin in quiz', () => {
+  it('shows pinyin for the quiz sentence', async () => {
+    render(<App words={words} />);
+    open('Quiz');
+    const quiz = await screen.findByTestId('quiz');
+    expect(within(quiz).getByTestId('pinyin-line').textContent).toMatch(/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/);
+  });
+});

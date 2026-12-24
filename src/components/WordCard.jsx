@@ -4,6 +4,7 @@ import { pinyin } from 'pinyin-pro';
 import { useApp } from '../state';
 import { speak } from '../lib/speech';
 import SayIt from './SayIt';
+import PinyinText from './PinyinText';
 
 const HAN = /\p{Script=Han}/u;
 
@@ -140,7 +141,7 @@ export default function WordCard() {
         {err && <p className="text-xs text-red-600">{err}</p>}
         {example && (
           <div className="bg-slate-50 rounded-xl p-2 text-sm">
-            <p style={{ fontFamily: '"Noto Sans SC",sans-serif' }}>{example}</p>
+            <PinyinText text={example} />
             {exampleVi && <p className="text-xs text-slate-500">{exampleVi}</p>}
           </div>
         )}

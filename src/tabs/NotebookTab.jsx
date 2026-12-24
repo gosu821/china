@@ -4,6 +4,7 @@ import { useApp } from '../state';
 import { dueCards, review } from '../lib/srs';
 import { speak } from '../lib/speech';
 import SayIt from '../components/SayIt';
+import PinyinText from '../components/PinyinText';
 
 export default function NotebookTab() {
   const { notebook, setNotebook, settings, openWord, deleteWord } = useApp();
@@ -47,7 +48,7 @@ export default function NotebookTab() {
         <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3 text-center">
           <p className="text-xs text-slate-500">Nhìn chữ, nói to từ này rồi xem nghĩa</p>
           <SayIt target={current.hanzi} size="text-4xl" />
-          {current.example && <p className="text-sm text-slate-600" style={{ fontFamily: '"Noto Sans SC",sans-serif' }}>{current.example}</p>}
+          {current.example && <PinyinText text={current.example} className="text-sm text-slate-600" />}
           {!revealed ? (
             <button type="button" onClick={() => setRevealed(true)} className="w-full py-2 rounded-xl bg-slate-800 text-white text-sm">
               Xem nghĩa
