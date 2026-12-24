@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within, act } from '@testing-library/react';
 import App from './App';
 
 const words = [
@@ -282,5 +282,20 @@ describe('Backup', () => {
     await waitFor(() => expect(writes).toHaveLength(1));
     expect(writes[0]).toContain('han-ngu-noi');
     expect(writes[0]).not.toContain('sk-secret');
+  });
+});
+
+describe('Install app', () => {
+  it('shows an install button when the browser offers install, and calls the prompt', async () => {
+    render(<App words={words} />);
+    expect(screen.queryByRole('button', { name: /Cài app/ })).toBeNull();
+    const prompt = vi.fn(async () => {});
+    const ev = new Event('beforeinstallprompt');
+    ev.prompt = prompt;
+    ev.userChoice = Promise.resolve({ outcome: 'accepted' });
+    await act(async () => window.dispatchEvent(ev));
+    fireEvent.click(screen.getByRole('button', { name: /Cài app/ }));
+    expect(prompt).toHaveBeenCalled();
+    await waitFor(() => expect(screen.queryByRole('button', { name: /Cài app/ })).toBeNull());
   });
 });

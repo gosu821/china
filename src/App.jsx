@@ -7,6 +7,7 @@ import SpeakTab from './tabs/SpeakTab';
 import NotebookTab from './tabs/NotebookTab';
 import WordCard from './components/WordCard';
 import SettingsModal from './components/SettingsModal';
+import InstallButton from './components/InstallButton';
 
 const VocabTab = lazy(() => import('./tabs/VocabTab'));
 const ListenTab = lazy(() => import('./tabs/ListenTab'));
@@ -34,6 +35,7 @@ function Shell() {
           <h1 className="font-bold leading-tight">汉语说 · Hán Ngữ Nói</h1>
           <p className="text-[10px] text-red-100">{aiReady ? 'Nói chuyện để học — học ngay khi nói' : 'Chưa cài AI — bấm ⚙'}</p>
         </div>
+        <InstallButton />
         <label className="sr-only" htmlFor="level">
           Cấp độ
         </label>
