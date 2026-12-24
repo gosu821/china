@@ -8,6 +8,7 @@ import NotebookTab from './tabs/NotebookTab';
 import WordCard from './components/WordCard';
 import SettingsModal from './components/SettingsModal';
 import InstallButton from './components/InstallButton';
+import GoogleSyncButton from './components/GoogleSyncButton';
 import { useAutoSync } from './components/useAutoSync';
 
 const VocabTab = lazy(() => import('./tabs/VocabTab'));
@@ -38,6 +39,7 @@ function Shell() {
           <p className="text-[10px] text-red-100">{aiReady ? 'Nói chuyện để học — học ngay khi nói' : 'Chưa cài AI — bấm ⚙'}</p>
         </div>
         <InstallButton />
+        <GoogleSyncButton />
         <label className="sr-only" htmlFor="level">
           Cấp độ
         </label>

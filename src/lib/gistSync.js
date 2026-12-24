@@ -1,6 +1,7 @@
 // Sync learning data through a private GitHub Gist. No server needed.
 const API = 'https://api.github.com';
-const PREFIX = 'hnn:';
+import { storagePrefix } from './accounts';
+
 export const GIST_FILE = 'han-ngu-noi.json';
 export const GIST_DESC = 'Hán Ngữ Nói — dữ liệu học (tự đồng bộ)';
 
@@ -131,10 +132,26 @@ const pack = (data) => JSON.stringify({ app: 'han-ngu-noi', version: 1, syncedAt
 
 // ---------------- local storage ----------------
 
-function readLocal(storage) {
+/** Write merged data. Returns true when something changed. */
+export function writeLocal(storage, prefix, data) {
+  let changed = false;
+  for (const [k, v] of Object.entries(data)) {
+    if (v === undefined) continue;
+    const next = JSON.stringify(v);
+    const before = storage.getItem(prefix + k);
+    const same = before === next || (before == null && ['[]', '{}', 'null', '""', '0'].includes(next));
+    if (!same) {
+      storage.setItem(prefix + k, next);
+      changed = true;
+    }
+  }
+  return changed;
+}
+
+export function readLocal(storage, prefix) {
   const out = {};
   for (const k of SYNC_KEYS) {
-    const raw = storage.getItem(PREFIX + k);
+    const raw = storage.getItem(prefix + k);
     if (raw == null) continue;
     try {
       out[k] = JSON.parse(raw);
@@ -151,7 +168,8 @@ function readLocal(storage) {
  */
 export async function syncNow({ token, gistId, fetchImpl = globalThis.fetch, storage = globalThis.localStorage }) {
   if (!token) throw new Error('Chưa nhập GitHub token');
-  const local = readLocal(storage);
+  const prefix = storagePrefix(); // fixed now: the account may change while we wait
+  const local = readLocal(storage, prefix);
   let id = gistId || (await findGist(fetchImpl, token));
   let remote = {};
   if (id) {
@@ -165,17 +183,7 @@ export async function syncNow({ token, gistId, fetchImpl = globalThis.fetch, sto
   }
   const merged = mergeData(local, remote);
 
-  let localChanged = false;
-  for (const [k, v] of Object.entries(merged)) {
-    if (v === undefined) continue;
-    const next = JSON.stringify(v);
-    const before = storage.getItem(PREFIX + k);
-    const same = before === next || (before == null && (next === '[]' || next === '{}' || next === 'null' || next === '""' || next === '0'));
-    if (!same) {
-      storage.setItem(PREFIX + k, next);
-      localChanged = true;
-    }
-  }
+  const localChanged = writeLocal(storage, prefix, merged);
 
   const body = (content) => JSON.stringify({ description: GIST_DESC, files: { [GIST_FILE]: { content } } });
   if (id) {
