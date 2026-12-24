@@ -50,3 +50,9 @@ npm run build    # bản build ở dist/, cài được như app (PWA)
 Deploy lên Vercel thì có thêm `api/tts.js`: giọng đọc dự phòng cho máy không có giọng tiếng Trung.
 
 Dữ liệu lưu trong trình duyệt (localStorage). App chỉ gửi dữ liệu tới API AI bạn cài, và tới gist của bạn nếu bật đồng bộ.
+
+## Bản web
+
+Bản web: **https://gosu821.github.io/china/**. Mở bằng Chrome hoặc Edge, bấm "Cài app" để cài như ứng dụng. Trên iPhone, dùng Safari → Chia sẻ → Thêm vào MH chính.
+
+Mỗi lần push lên `main`, GitHub Actions chạy test, build, rồi đẩy bản build lên nhánh `gh-pages`.
