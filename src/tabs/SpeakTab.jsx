@@ -173,10 +173,18 @@ function Message({ m, isLast, onSuggestion }) {
     return <div className="text-xs bg-red-50 text-red-700 border border-red-200 rounded-xl px-3 py-2 mr-6">⚠ {m.text}</div>;
   }
   if (m.role === 'user') {
+    const meaning = m.fromVi || m.vi;
     return (
-      <div className="ml-10 bg-red-600 text-white rounded-2xl rounded-br-md px-3 py-2">
-        <PinyinText text={m.hanzi} className="text-base" pyClass="text-red-100" />
-        {m.fromVi && <p className="text-[11px] text-red-100">🇻🇳 {m.fromVi}</p>}
+      <div data-testid="user-msg" className="ml-8 bg-red-50 border border-red-200 rounded-2xl rounded-br-md px-3 py-2">
+        <Sentence text={m.hanzi} dict={dict} newChars={newChars(m.hanzi)} pinyinMode={settings.pinyinMode} onTap={openWord} size="text-lg" />
+        {meaning &&
+          (settings.showVi || showVi ? (
+            <p className="text-xs text-slate-600">{m.fromVi ? `🇻🇳 ${meaning}` : meaning}</p>
+          ) : (
+            <button type="button" onClick={() => setShowVi(true)} className="text-[11px] text-slate-400 underline">
+              Xem nghĩa
+            </button>
+          ))}
       </div>
     );
   }
@@ -314,6 +322,12 @@ export default function SpeakTab() {
       );
       const r = normalizeChatReply(json, raw);
       addEntries(r.newWords);
+      setMessages((prev) => {
+        const next = [...prev];
+        const i = next.map((m) => m.role).lastIndexOf('user');
+        if (i >= 0 && next[i].hanzi === msg && !next[i].vi && r.userVi) next[i] = { ...next[i], vi: r.userVi };
+        return next;
+      });
       setMessages((prev) => [...prev, { role: 'ai', hanzi: r.reply.hanzi, vi: r.reply.vi, correction: r.correction, suggestions: r.suggestions, newWords: r.newWords }]);
       if (settings.autoSpeak) speak(r.reply.hanzi, { rate: settings.rate });
       const userCount = history.filter((m) => m.role === 'user').length;

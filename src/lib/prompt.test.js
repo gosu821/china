@@ -143,3 +143,14 @@ describe('normalizeTopicWords', () => {
     expect(normalizeTopicWords(null)).toEqual({ topic: '', words: [] });
   });
 });
+
+describe('translation of the learner message', () => {
+  it('asks the model to translate the learner last sentence', () => {
+    const msgs = buildChatMessages({ level: 1, history, savedWords: [] });
+    expect(msgs[0].content).toContain('"userVi"');
+  });
+  it('keeps userVi from the reply', () => {
+    expect(normalizeChatReply({ reply: { hanzi: '好' }, userVi: 'Tôi tên An.' }).userVi).toBe('Tôi tên An.');
+    expect(normalizeChatReply({ reply: { hanzi: '好' } }).userVi).toBe('');
+  });
+});
