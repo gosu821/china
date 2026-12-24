@@ -56,6 +56,8 @@ Vào ⚙ và bật **Nghe lâu hơn**. Mic sẽ không ngắt khi bạn ngừng 
 
 ## Cập nhật
 
+Cập nhật app không xóa dữ liệu: sổ chữ, chat, bài tập, Quiz và cài đặt vẫn còn trên máy. Dữ liệu chỉ mất nếu bạn xóa dữ liệu trình duyệt hoặc gỡ app. Nên thỉnh thoảng sao lưu trong ⚙. Trên iPhone, hãy thêm app vào Màn hình chính, vì Safari có thể tự xóa dữ liệu của trang lâu không mở.
+
 Khi có bản mới, app hiện thanh "Có bản cập nhật mới" với nút **Tải lại**.
 
 ## Bản web
