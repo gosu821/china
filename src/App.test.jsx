@@ -14,6 +14,7 @@ const hanziOf = (el) => Array.from(el.textContent).filter((c) => /\p{Script=Han}
 
 const chatJson = {
   topic: 'Ăn uống',
+  userVi: 'Tôi ăn cơm.',
   reply: { hanzi: '你吃什么了？', vi: 'Bạn ăn gì rồi?' },
   correction: { hanzi: '我吃饭了。', vi: 'Tôi ăn cơm rồi.', note: 'Thêm 了 để nói việc đã xong.' },
   newWords: [{ word: '什么', pinyin: 'shénme', vi: 'cái gì' }],
@@ -391,11 +392,42 @@ describe('Pinyin on every Chinese sentence', () => {
     expect(within(chat).getAllByText('chī').length).toBeGreaterThan(0);
   });
 
-  it('shows pinyin under the learner message', async () => {
+  it('shows pinyin over each char of the learner message, like the AI reply', async () => {
     render(<App ai={fakeAi()} words={words} />);
     sendText('我吃饭');
     await screen.findByText('Bạn ăn gì rồi?');
-    expect(within(screen.getByTestId('chat')).getByText('wǒ chī fàn')).toBeInTheDocument();
+    const mine = screen.getAllByTestId('user-msg').at(-1);
+    expect(within(mine).getByText('wǒ')).toBeInTheDocument();
+    expect(within(mine).getByText('chī')).toBeInTheDocument();
+    expect(within(mine).getByText('fàn')).toBeInTheDocument();
+  });
+
+  it('shows the Vietnamese meaning of the learner message from the AI reply', async () => {
+    render(<App ai={fakeAi()} words={words} />);
+    sendText('我吃饭');
+    await screen.findByText('Bạn ăn gì rồi?');
+    const mine = screen.getAllByTestId('user-msg').at(-1);
+    expect(within(mine).getByText('Tôi ăn cơm.')).toBeInTheDocument();
+  });
+
+  it('lets the learner tap words in their own message to open the word card', async () => {
+    render(<App ai={fakeAi()} words={words} />);
+    sendText('我吃饭');
+    await screen.findByText('Bạn ăn gì rồi?');
+    const mine = screen.getAllByTestId('user-msg').at(-1);
+    fireEvent.click(within(mine).getByRole('button', { name: '吃' }));
+    expect(within(await screen.findByTestId('word-card')).getByText('Ăn')).toBeInTheDocument();
+  });
+
+  it('uses the Vietnamese the learner typed as the meaning in Vietnamese mode', async () => {
+    render(<App ai={fakeAi()} words={words} />);
+    fireEvent.click(screen.getByRole('button', { name: /Nói Việt/ }));
+    sendText('Tôi muốn uống trà sữa');
+    const card = await screen.findByTestId('teach-card');
+    fireEvent.click(within(card).getByRole('button', { name: /Gửi câu này/ }));
+    await screen.findByText('Bạn ăn gì rồi?');
+    const mine = screen.getAllByTestId('user-msg').at(-1);
+    expect(within(mine).getByText(/Tôi muốn uống trà sữa/)).toBeInTheDocument();
   });
 
   it('shows pinyin on reply suggestions', async () => {

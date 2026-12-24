@@ -26,9 +26,9 @@ export function buildChatMessages({ level, history, savedWords = [], knownSample
     '2. Nếu câu của người học sai ngữ pháp, sai từ hoặc không tự nhiên, đưa câu đúng vào "correction" kèm giải thích ngắn bằng tiếng Việt. Nếu đúng thì correction = null.',
     '3. Liệt kê trong "newWords" các từ trong câu trả lời có thể mới với người học (tối đa 4).',
     '4. Đưa 2 câu gợi ý ngắn để người học đáp lại.',
-    '5. Ghi chủ đề người học đang nói vào "topic" (2-5 chữ tiếng Việt, ví dụ "Ăn uống", "Đi chợ", "Công việc").',
+    '5. Ghi chủ đề người học đang nói vào "topic" (2-5 chữ tiếng Việt, ví dụ "Ăn uống", "Đi chợ", "Công việc"). Dịch câu cuối của người học (đúng như họ nói) sang tiếng Việt vào "userVi".',
     '6. Chỉ trả về đúng 1 object JSON, không thêm chữ nào khác:',
-    '{"topic":"<chủ đề>","reply":{"hanzi":"<câu trả lời>","vi":"<dịch tiếng Việt>"},"correction":null | {"hanzi":"<câu đúng>","vi":"<nghĩa>","note":"<giải thích lỗi bằng tiếng Việt>"},"newWords":[{"word":"<từ>","pinyin":"<pinyin có dấu>","vi":"<nghĩa>"}],"suggestions":[{"hanzi":"<câu gợi ý>","vi":"<nghĩa>"}]}'
+    '{"topic":"<chủ đề>","userVi":"<nghĩa tiếng Việt câu người học vừa nói>","reply":{"hanzi":"<câu trả lời>","vi":"<dịch tiếng Việt>"},"correction":null | {"hanzi":"<câu đúng>","vi":"<nghĩa>","note":"<giải thích lỗi bằng tiếng Việt>"},"newWords":[{"word":"<từ>","pinyin":"<pinyin có dấu>","vi":"<nghĩa>"}],"suggestions":[{"hanzi":"<câu gợi ý>","vi":"<nghĩa>"}]}'
   ].filter(Boolean);
   return [{ role: 'system', content: lines.join('\n') }, ...toTurns(history)];
 }
@@ -61,12 +61,13 @@ const cleanList = (list, keys) =>
 
 export function normalizeChatReply(json, rawText = '') {
   if (!json || typeof json !== 'object') {
-    return { topic: '', reply: { hanzi: str(rawText).trim(), vi: '' }, correction: null, newWords: [], suggestions: [] };
+    return { topic: '', userVi: '', reply: { hanzi: str(rawText).trim(), vi: '' }, correction: null, newWords: [], suggestions: [] };
   }
   const r = json.reply && typeof json.reply === 'object' ? json.reply : json;
   const c = json.correction;
   return {
     topic: str(json.topic),
+    userVi: str(json.userVi),
     reply: { hanzi: str(r.hanzi), vi: str(r.vi) },
     correction: c && str(c.hanzi) ? { hanzi: str(c.hanzi), vi: str(c.vi), note: str(c.note) } : null,
     newWords: cleanList(json.newWords, ['word', 'pinyin', 'vi']),
