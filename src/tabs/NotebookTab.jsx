@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Volume2, Trash2, Mic } from 'lucide-react';
+import { Volume2, Trash2 } from 'lucide-react';
 import { useApp } from '../state';
 import { dueCards, review } from '../lib/srs';
 import { speak } from '../lib/speech';

@@ -10,7 +10,7 @@ import Sentence from './Sentence';
  * Show a Chinese target sentence, let the learner listen and read it aloud,
  * then color each char by pronunciation. onScored(result, spokenText) fires after each try.
  */
-export default function SayIt({ target, onScored, size = 'text-2xl', compact = false, hideTarget = false, grade }) {
+export default function SayIt({ target, onScored, size = 'text-2xl', compact = false, hideTarget = false, showTarget = true, grade }) {
   const { dict, newChars, settings, openWord } = useApp();
   const [result, setResult] = useState(null);
   const [heard, setHeard] = useState('');
@@ -27,7 +27,7 @@ export default function SayIt({ target, onScored, size = 'text-2xl', compact = f
       {hideTarget ? (
         <p className="text-2xl tracking-widest text-slate-300 select-none">{'？'.repeat(Math.min(Array.from(target).length, 8))}</p>
       ) : (
-      <Sentence
+      showTarget && <Sentence
         text={target}
         dict={dict}
         newChars={newChars(target)}

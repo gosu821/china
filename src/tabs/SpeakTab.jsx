@@ -42,7 +42,7 @@ const TOPICS = ['Chào hỏi', 'Gia đình', 'Ăn uống', 'Đi chợ, mua sắm
 
 function TopicPack({ topic, pack, loading, error, onReload }) {
   const { dict, newChars, settings, openWord, saveWords, notebook } = useApp();
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const savedSet = new Set(notebook.map((n) => n.hanzi));
   const words = pack || [];
   const toEntry = (w) => ({ hanzi: w.word, pinyin: w.pinyin, meaning: w.vi, example: w.example, exampleVi: w.exampleVi, topic });
@@ -66,6 +66,22 @@ function TopicPack({ topic, pack, loading, error, onReload }) {
       </div>
       {error && <p className="text-xs text-red-600">{error}</p>}
       {loading && !words.length && <p className="text-xs text-amber-800">AI đang soạn bộ từ...</p>}
+      {!open && words.length > 0 && (
+        <div className="flex gap-1.5 overflow-x-auto pb-0.5 -mx-1 px-1">
+          {words.map((w) => (
+            <button
+              key={w.word}
+              type="button"
+              onClick={() => openWord({ text: w.word, entry: { hanzi: w.word, pinyin: w.pinyin, meaning: w.vi, example: w.example ? { hanzi: w.example, vi: w.exampleVi } : undefined } })}
+              className={`shrink-0 bg-white rounded-lg px-2 py-0.5 text-left border ${savedSet.has(w.word) ? 'border-emerald-300' : 'border-amber-200'}`}
+            >
+              <span className="text-[10px] text-red-600 block leading-tight">{w.pinyin}</span>
+              <span className="text-sm" style={{ fontFamily: '"Noto Sans SC",sans-serif' }}>{w.word}</span>{' '}
+              <span className="text-[10px] text-slate-500">{w.vi}</span>
+            </button>
+          ))}
+        </div>
+      )}
       {open && words.length > 0 && (
         <div className="grid grid-cols-1 gap-1.5 max-h-60 overflow-y-auto pr-1">
           {words.map((w) => (
@@ -258,7 +274,7 @@ export default function SpeakTab() {
 
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'end' });
-  }, [messages, teach, loading]);
+  }, [messages, teach, loading, practice]);
 
   const pushError = (e) => {
     const text = e.message === NO_AI_ERROR ? NO_AI_ERROR : e.message.includes('Failed to fetch') ? 'Không kết nối được AI (kiểm tra mạng / Base URL).' : e.message;
@@ -363,7 +379,7 @@ export default function SpeakTab() {
   const lastAiIdx = messages.map((m) => m.role).lastIndexOf('ai');
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className={`flex flex-col gap-2 ${view === 'chat' ? 'h-[calc(100dvh-8.75rem)]' : ''}`}>
       <div className="grid grid-cols-2 gap-1 bg-slate-200/80 p-1 rounded-xl">
         {[
           ['chat', '💬 Nói chuyện'],
@@ -424,7 +440,7 @@ export default function SpeakTab() {
             </button>
           )}
 
-          <div data-testid="chat" className="space-y-2.5 min-h-[30dvh] max-h-[52dvh] overflow-y-auto pr-1">
+          <div data-testid="chat" className="flex-1 min-h-0 space-y-2.5 overflow-y-auto pr-1 pb-1">
             {messages.map((m, i) => (
               <Message
                 key={i}
@@ -441,27 +457,26 @@ export default function SpeakTab() {
                 <RefreshCw className="w-3.5 h-3.5 animate-spin text-red-600" /> 小语 đang trả lời...
               </div>
             )}
+          {practice && (
+              <div className="bg-white border border-slate-200 rounded-2xl p-3 space-y-1">
+                <div className="flex justify-between text-[11px] text-slate-500">
+                  <span>Nói thử câu gợi ý — {practice.vi}</span>
+                  <button type="button" onClick={() => setPractice(null)} aria-label="Đóng gợi ý">
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+                <SayIt target={practice.hanzi} onScored={(r) => r.score >= 60 && setTimeout(() => sendChinese(practice.hanzi), 900)} />
+                <button type="button" onClick={() => sendChinese(practice.hanzi)} className="w-full py-1.5 rounded-xl bg-slate-100 text-xs font-semibold">
+                  Gửi luôn
+                </button>
+              </div>
+            )}
+
+            {teach && <TeachCard teach={teach} onClose={() => setTeach(null)} onSend={(h) => { const v = teach.viText; setTeach(null); sendChinese(h, { fromVi: v }); }} />}
             <div ref={endRef} />
           </div>
 
-          {practice && (
-            <div className="bg-white border border-slate-200 rounded-2xl p-3 space-y-1">
-              <div className="flex justify-between text-[11px] text-slate-500">
-                <span>Nói thử câu gợi ý — {practice.vi}</span>
-                <button type="button" onClick={() => setPractice(null)} aria-label="Đóng gợi ý">
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              <SayIt target={practice.hanzi} onScored={(r) => r.score >= 60 && setTimeout(() => sendChinese(practice.hanzi), 900)} />
-              <button type="button" onClick={() => sendChinese(practice.hanzi)} className="w-full py-1.5 rounded-xl bg-slate-100 text-xs font-semibold">
-                Gửi luôn
-              </button>
-            </div>
-          )}
-
-          {teach && <TeachCard teach={teach} onClose={() => setTeach(null)} onSend={(h) => { const v = teach.viText; setTeach(null); sendChinese(h, { fromVi: v }); }} />}
-
-          <div className="sticky bottom-16 bg-slate-50 pt-1 space-y-1.5">
+          <div className="shrink-0 bg-slate-50 pt-1 space-y-1.5">
             <div className="grid grid-cols-2 gap-1 bg-slate-200/80 p-1 rounded-xl">
               <button type="button" onClick={() => setMode('zh')} className={`py-1.5 rounded-lg text-xs font-semibold ${mode === 'zh' ? 'bg-white text-red-700 shadow-sm' : 'text-slate-600'}`}>
                 🇨🇳 Nói Trung

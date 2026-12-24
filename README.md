@@ -1,1 +1,45 @@
-# china
+# 汉语说 · Hán Ngữ Nói
+
+App PWA học tiếng Trung **qua nói chuyện**. Học chữ ngay lúc nói. Dựa trên giao diện và dữ liệu của [Chi-na](https://github.com/sunshine1102/Chi-na), nhưng lấy việc nói làm trung tâm.
+
+## Tính năng
+
+**Tab Nói (màn chính)**
+- Nói hoặc gõ tiếng Trung, AI đáp lại như người thật. Câu trả lời có pinyin trên chữ và nghĩa tiếng Việt.
+- **Nói Việt (chưa biết nói):** bạn nói tiếng Việt, AI dạy câu đó bằng tiếng Trung. Bạn đọc lại, đạt từ 60 điểm thì câu tự gửi vào cuộc chat.
+- Chấm phát âm từng chữ. Xanh là đúng, vàng là sai thanh, đỏ là sai chữ hoặc thiếu chữ.
+- AI sửa câu bạn nói sai, đưa câu đúng để bạn nghe và đọc lại.
+- **Bộ từ theo chủ đề:** AI đoán chủ đề đang nói (Ăn uống, Đi chợ...) rồi tự mở khoảng 12 từ mới liên quan. Có thể lưu tất cả, hoặc bấm 🔄 để lấy thêm.
+- Chạm vào chữ thì mở thẻ chữ: nghĩa, nút nghe, hình động nét viết, tập viết bằng ngón tay, nói thử, lưu vào sổ.
+- **Bài tập về nhà:** khi có mạng, AI giao 6 bài luyện nói (đọc to, dịch Việt sang Trung, trả lời câu hỏi). Bài dựa trên buổi nói hôm nay và sổ chữ. App tự giao sau 4 câu nói trong ngày, hoặc khi bạn mở mục Bài tập.
+- Gợi ý câu trả lời: chạm để nghe và nói thử.
+
+**Các tab khác:** Sổ chữ (ôn theo lịch, ngắt quãng 1, 3, 7, 14... ngày), Từ vựng (thẻ từ HSK 1–4), Nghe (nghe câu chọn nghĩa, rồi nói theo), Đọc (bài khóa, đọc từng dòng để chấm), Quiz (điền từ, rồi đọc to cả câu).
+
+**Cấp độ:** HSK 1–9 hoặc **Tự do** (nói như với người bản xứ). Giáo trình có sẵn HSK 1–4 (1.831 từ). Từ cấp 5 trở lên, AI lo phần từ vựng.
+
+## Cài AI (⚙)
+
+Dùng được mọi API theo chuẩn OpenAI:
+- **Base URL**: ví dụ `https://api.openai.com/v1`. App gọi `{Base URL}/chat/completions` và `{Base URL}/models`.
+- **API Key**: gửi dạng `Authorization: Bearer ...`. Để trống nếu dùng AI chạy trên máy (Ollama) hoặc proxy không cần key.
+- **Model**: gõ tên model, hoặc bấm "Tải danh sách model" để chọn.
+
+Có sẵn mẫu cho Groq, OpenAI, Gemini, OpenRouter, DeepSeek, Ollama, hoặc chọn Tùy chỉnh cho AI agent riêng.
+
+**Lưu ý:** app gọi API thẳng từ trình duyệt. Nhà cung cấp hoặc agent của bạn phải cho phép CORS.
+
+**Nhận giọng nói:** Chrome và Edge dùng nhận giọng có sẵn. Safari và iPhone: chọn "Luôn dùng Whisper" và nhập model Whisper (Groq: `whisper-large-v3`, OpenAI: `whisper-1`).
+
+## Chạy
+
+```bash
+npm install
+npm run dev      # chạy thử
+npm test         # 111 test
+npm run build    # bản build ở dist/, cài được như app (PWA)
+```
+
+Deploy lên Vercel thì có thêm `api/tts.js`: giọng đọc dự phòng cho máy không có giọng tiếng Trung.
+
+Dữ liệu lưu trong trình duyệt (localStorage), không gửi đi đâu ngoài API AI bạn cài.

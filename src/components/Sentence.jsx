@@ -42,7 +42,7 @@ export default function Sentence({ text, dict, newChars = [], pinyinMode = 'all'
             aria-label={seg.text}
             data-new={isNew ? 'true' : 'false'}
             onClick={() => onTap?.(seg)}
-            className={`inline-flex mx-[1px] rounded-md px-0.5 transition active:scale-95 ${
+            className={`inline-flex rounded-md px-[1px] transition active:scale-95 ${
               isNew ? 'bg-amber-100 ring-1 ring-amber-300' : 'hover:bg-slate-100'
             }`}
           >

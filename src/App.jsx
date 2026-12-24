@@ -55,7 +55,7 @@ function Shell() {
         </button>
       </header>
 
-      <main className="flex-1 p-3 pb-20">
+      <main className="flex-1 p-3 pb-[4.5rem]">
         <Suspense fallback={<p className="text-center text-sm text-slate-400 py-10">Đang tải...</p>}>
           {tab === 'speak' && <SpeakTab />}
           {tab === 'notebook' && <NotebookTab />}
