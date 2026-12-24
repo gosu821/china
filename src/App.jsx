@@ -8,6 +8,7 @@ import NotebookTab from './tabs/NotebookTab';
 import WordCard from './components/WordCard';
 import SettingsModal from './components/SettingsModal';
 import InstallButton from './components/InstallButton';
+import { useAutoSync } from './components/useAutoSync';
 
 const VocabTab = lazy(() => import('./tabs/VocabTab'));
 const ListenTab = lazy(() => import('./tabs/ListenTab'));
@@ -26,6 +27,7 @@ const TABS = [
 function Shell() {
   const { level, setLevel, notebook, showSettings, setShowSettings, openedWord, aiReady } = useApp();
   const [tab, setTab] = useState('speak');
+  useAutoSync();
   const dueCount = useMemo(() => dueCards(notebook, Date.now()).length, [notebook]);
 
   return (

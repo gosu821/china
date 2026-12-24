@@ -17,6 +17,7 @@ App PWA học tiếng Trung **qua nói chuyện**. Học chữ ngay lúc nói. D
 **Thêm:**
 - **AI nhớ về bạn:** cứ 6 câu bạn nói, AI ghi lại một hồ sơ ngắn (tên, công việc, sở thích, lỗi hay mắc). Buổi sau AI hỏi han đúng chuyện của bạn. Xem, sửa, xoá được trong ⚙.
 - **Sao lưu / khôi phục:** trong ⚙, có Copy hoặc Tải file, rồi Dán hoặc Mở file ở máy khác. Bản sao lưu không bao giờ chứa API key.
+- **Đồng bộ qua GitHub Gist (không cần Firebase):** trong ⚙, dán một GitHub token chỉ có quyền `gist` ([tạo token](https://github.com/settings/tokens/new?scopes=gist&description=Han%20Ngu%20Noi%20sync)), rồi bấm "Đồng bộ ngay". App tạo 1 gist riêng tư để lưu sổ chữ, từ chủ đề, bài tập, Quiz và hồ sơ AI. Máy khác chỉ cần nhập cùng token. App tự đồng bộ khi mở và khi bạn rời app. Dữ liệu hai máy được gộp lại, không mất từ, và từ đã xoá ở máy này không tự hiện lại. Chat, cài đặt và API key không được đồng bộ. Token chỉ lưu trong trình duyệt của máy đó.
 - **Nút "Cài app"** trên thanh đầu. Trên iPhone, nút này chỉ cách thêm app vào Màn hình chính.
 - Quiz nhớ điểm và đáp án đã chọn, kể cả khi tải lại trang.
 
@@ -42,10 +43,10 @@ Có sẵn mẫu cho Groq, OpenAI, Gemini, OpenRouter, DeepSeek, Ollama, hoặc c
 ```bash
 npm install
 npm run dev      # chạy thử
-npm test         # 131 test
+npm test         # 150 test
 npm run build    # bản build ở dist/, cài được như app (PWA)
 ```
 
 Deploy lên Vercel thì có thêm `api/tts.js`: giọng đọc dự phòng cho máy không có giọng tiếng Trung.
 
-Dữ liệu lưu trong trình duyệt (localStorage), không gửi đi đâu ngoài API AI bạn cài.
+Dữ liệu lưu trong trình duyệt (localStorage). App chỉ gửi dữ liệu tới API AI bạn cài, và tới gist của bạn nếu bật đồng bộ.

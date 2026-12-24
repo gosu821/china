@@ -53,3 +53,12 @@ describe('dueCards', () => {
     expect(dueCards(book, NOW).map((c) => c.hanzi)).toEqual(['c', 'b']);
   });
 });
+
+describe('updatedAt for sync', () => {
+  it('stamps new and reviewed cards with the time they changed', () => {
+    const [c] = addWord([], { hanzi: '茶' }, NOW);
+    expect(c.updatedAt).toBe(NOW);
+    expect(review(c, true, NOW + 5).updatedAt).toBe(NOW + 5);
+    expect(review(c, false, NOW + 7).updatedAt).toBe(NOW + 7);
+  });
+});

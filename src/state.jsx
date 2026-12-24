@@ -20,7 +20,12 @@ export const DEFAULT_SETTINGS = {
   rate: 0.9,
   autoSpeak: true,
   autoTopicPack: true,
-  autoHomework: true
+  autoHomework: true,
+  syncToken: '',
+  syncGistId: '',
+  autoSync: true,
+  lastSyncAt: 0,
+  lastSyncError: ''
 };
 
 export const NO_AI_ERROR = 'Chưa cài AI. Bấm ⚙ để nhập Base URL, API Key và model.';
@@ -47,7 +52,23 @@ export function AppProvider({ children, ai, words: wordsOverride }) {
   const [notebook, setNotebook] = usePersistentState('notebook', []);
   const [extraEntries, setExtraEntries] = usePersistentState('extraEntries', []);
   const [topicPacks, setTopicPacks] = usePersistentState('topicPacks', {});
-  const [aiMemory, setAiMemory] = usePersistentState('aiMemory', '');
+  const [aiMemory, setAiMemoryRaw] = usePersistentState('aiMemory', '');
+  const [, setAiMemoryAt] = usePersistentState('aiMemoryAt', 0);
+  const [, setNotebookDeleted] = usePersistentState('notebookDeleted', {});
+  const setAiMemory = useCallback(
+    (v) => {
+      setAiMemoryRaw(v);
+      setAiMemoryAt(Date.now());
+    },
+    [setAiMemoryRaw, setAiMemoryAt]
+  );
+  const deleteWord = useCallback(
+    (hanzi) => {
+      setNotebook((nb) => nb.filter((x) => x.hanzi !== hanzi));
+      setNotebookDeleted((d) => ({ ...d, [hanzi]: Date.now() }));
+    },
+    [setNotebook, setNotebookDeleted]
+  );
   const [memoryAt, setMemoryAt] = usePersistentState('memoryAt', 0);
   const [words, setWords] = useState(wordsOverride || []);
   const [openedWord, setOpenedWord] = useState(null);
@@ -139,6 +160,7 @@ export function AppProvider({ children, ai, words: wordsOverride }) {
     setTopicPacks,
     aiMemory,
     setAiMemory,
+    deleteWord,
     memoryAt,
     setMemoryAt,
     callAi,

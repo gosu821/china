@@ -6,7 +6,7 @@ import { speak } from '../lib/speech';
 import SayIt from '../components/SayIt';
 
 export default function NotebookTab() {
-  const { notebook, setNotebook, settings, openWord } = useApp();
+  const { notebook, setNotebook, settings, openWord, deleteWord } = useApp();
   const [reviewing, setReviewing] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [filter, setFilter] = useState('');
@@ -103,7 +103,7 @@ export default function NotebookTab() {
                 <button type="button" aria-label={`Nghe ${n.hanzi}`} onClick={() => speak(n.hanzi, { rate: settings.rate })} className="p-1 text-red-600">
                   <Volume2 className="w-4 h-4" />
                 </button>
-                <button type="button" aria-label={`Xoá ${n.hanzi}`} onClick={() => setNotebook((nb) => nb.filter((x) => x.hanzi !== n.hanzi))} className="p-1 text-slate-400">
+                <button type="button" aria-label={`Xoá ${n.hanzi}`} onClick={() => deleteWord(n.hanzi)} className="p-1 text-slate-400">
                   <Trash2 className="w-4 h-4" />
                 </button>
               </div>

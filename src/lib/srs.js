@@ -16,15 +16,16 @@ export function addWord(book, entry, now = Date.now()) {
       topic: entry.topic || '',
       box: 0,
       due: now,
-      addedAt: now
+      addedAt: now,
+      updatedAt: now
     }
   ];
 }
 
 export function review(card, good, now = Date.now()) {
-  if (!good) return { ...card, box: 0, due: now + RETRY_MS };
+  if (!good) return { ...card, box: 0, due: now + RETRY_MS, updatedAt: now };
   const box = Math.min((card.box || 0) + 1, MAX_BOX);
-  return { ...card, box, due: now + INTERVAL_DAYS[box] * DAY };
+  return { ...card, box, due: now + INTERVAL_DAYS[box] * DAY, updatedAt: now };
 }
 
 export function dueCards(book, now = Date.now()) {
