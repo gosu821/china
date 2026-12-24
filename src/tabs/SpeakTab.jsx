@@ -7,6 +7,7 @@ import { buildChatMessages, buildTeachMessages, buildTopicWordsMessages, normali
 import { speak } from '../lib/speech';
 import Sentence from '../components/Sentence';
 import SayIt from '../components/SayIt';
+import PinyinText from '../components/PinyinText';
 import HomeworkPanel from '../components/HomeworkPanel';
 import { buildMemoryMessages, normalizeMemory, shouldUpdateMemory } from '../lib/memory';
 import { buildHomeworkMessages, normalizeHomework, recordAttempt, progress, shouldAutoAssign } from '../lib/homework';
@@ -93,8 +94,8 @@ function TopicPack({ topic, pack, loading, error, onReload }) {
                   <span className="text-xs text-slate-600">{w.vi}</span>
                 </div>
                 {w.example && (
-                  <p className="text-[11px] text-slate-500 truncate">
-                    <span style={{ fontFamily: '"Noto Sans SC",sans-serif' }}>{w.example}</span> {settings.showVi && w.exampleVi ? `— ${w.exampleVi}` : ''}
+                  <p className="text-[11px] text-slate-500">
+                    <PinyinText text={w.example} /> {settings.showVi && w.exampleVi ? `— ${w.exampleVi}` : ''}
                   </p>
                 )}
               </div>
@@ -174,9 +175,7 @@ function Message({ m, isLast, onSuggestion }) {
   if (m.role === 'user') {
     return (
       <div className="ml-10 bg-red-600 text-white rounded-2xl rounded-br-md px-3 py-2">
-        <p className="text-base" style={{ fontFamily: '"Noto Sans SC",sans-serif' }}>
-          {m.hanzi}
-        </p>
+        <PinyinText text={m.hanzi} className="text-base" pyClass="text-red-100" />
         {m.fromVi && <p className="text-[11px] text-red-100">🇻🇳 {m.fromVi}</p>}
       </div>
     );
@@ -213,10 +212,8 @@ function Message({ m, isLast, onSuggestion }) {
           <p className="text-[11px] text-slate-400">Gợi ý trả lời (chạm để nói thử):</p>
           {m.suggestions.map((s, i) => (
             <button key={i} type="button" onClick={() => onSuggestion(s)} className="w-full text-left bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
-              <span className="text-sm" style={{ fontFamily: '"Noto Sans SC",sans-serif' }}>
-                {s.hanzi}
-              </span>{' '}
-              <span className="text-[11px] text-slate-500">— {s.vi}</span>
+              <PinyinText text={s.hanzi} className="text-sm" />
+              <span className="block text-[11px] text-slate-500">{s.vi}</span>
             </button>
           ))}
         </div>

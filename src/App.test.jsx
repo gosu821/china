@@ -379,3 +379,43 @@ describe('GitHub Gist sync', () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe('Pinyin on every Chinese sentence', () => {
+  it('shows pinyin over every char of the AI reply by default, known chars too', async () => {
+    render(<App ai={fakeAi()} words={words} />);
+    sendText('我吃饭');
+    await screen.findByText('Bạn ăn gì rồi?');
+    const chat = screen.getByTestId('chat');
+    // 你 and 吃 are known HSK 1 words: still get pinyin
+    expect(within(chat).getAllByText('nǐ').length).toBeGreaterThan(0);
+    expect(within(chat).getAllByText('chī').length).toBeGreaterThan(0);
+  });
+
+  it('shows pinyin under the learner message', async () => {
+    render(<App ai={fakeAi()} words={words} />);
+    sendText('我吃饭');
+    await screen.findByText('Bạn ăn gì rồi?');
+    expect(within(screen.getByTestId('chat')).getByText('wǒ chī fàn')).toBeInTheDocument();
+  });
+
+  it('shows pinyin on reply suggestions', async () => {
+    render(<App ai={fakeAi()} words={words} />);
+    sendText('我吃饭');
+    await screen.findByText('Bạn ăn gì rồi?');
+    expect(within(screen.getByTestId('chat')).getByText('wǒ chī le mǐ fàn 。')).toBeInTheDocument();
+  });
+
+  it('turns on pinyin for everything for learners who still had the old default', () => {
+    localStorage.setItem('hnn:settings', JSON.stringify({ pinyinMode: 'new' }));
+    render(<App words={words} />);
+    fireEvent.click(screen.getByRole('button', { name: /Cài đặt AI/ }));
+    expect(screen.getByLabelText('Pinyin')).toHaveValue('all');
+  });
+
+  it('keeps the learner choice after the switch', () => {
+    localStorage.setItem('hnn:settings', JSON.stringify({ pinyinMode: 'none', pinyinV2: true }));
+    render(<App words={words} />);
+    fireEvent.click(screen.getByRole('button', { name: /Cài đặt AI/ }));
+    expect(screen.getByLabelText('Pinyin')).toHaveValue('none');
+  });
+});

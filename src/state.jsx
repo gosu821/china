@@ -15,7 +15,7 @@ export const DEFAULT_SETTINGS = {
   sttModel: PRESETS[0].sttModel,
   sttBaseUrl: '',
   sttApiKey: '',
-  pinyinMode: 'new',
+  pinyinMode: 'all',
   showVi: true,
   rate: 0.9,
   autoSpeak: true,
@@ -47,7 +47,19 @@ async function loadWords() {
 
 export function AppProvider({ children, ai, words: wordsOverride }) {
   const [settingsRaw, setSettings] = usePersistentState('settings', DEFAULT_SETTINGS);
-  const settings = useMemo(() => ({ ...DEFAULT_SETTINGS, ...settingsRaw }), [settingsRaw]);
+  const settings = useMemo(() => {
+    const s = { ...DEFAULT_SETTINGS, ...settingsRaw };
+    // v2: pinyin shown on every Chinese sentence by default (old default was "new chars only").
+    if (!settingsRaw?.pinyinV2) {
+      s.pinyinMode = 'all';
+      s.pinyinV2 = true;
+    }
+    return s;
+  }, [settingsRaw]);
+  useEffect(() => {
+    if (!settingsRaw?.pinyinV2) setSettings((p) => ({ ...p, pinyinMode: 'all', pinyinV2: true }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [level, setLevel] = usePersistentState('level', 1);
   const [notebook, setNotebook] = usePersistentState('notebook', []);
   const [extraEntries, setExtraEntries] = usePersistentState('extraEntries', []);

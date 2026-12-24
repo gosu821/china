@@ -6,6 +6,7 @@ import { dataLevel, normalizeText } from '../lib/hskText';
 import { speak } from '../lib/speech';
 import Sentence from '../components/Sentence';
 import SayIt from '../components/SayIt';
+import PinyinText from '../components/PinyinText';
 import LevelNote from '../components/LevelNote';
 
 export default function ReadTab() {
@@ -56,7 +57,7 @@ export default function ReadTab() {
         <h2 className="font-bold text-slate-900" style={{ fontFamily: '"Noto Sans SC",sans-serif' }}>
           {t.title}
         </h2>
-        {t.setting && <p className="text-xs text-slate-500" style={{ fontFamily: '"Noto Sans SC",sans-serif' }}>{t.setting}</p>}
+        {t.setting && <PinyinText text={t.setting} className="text-xs text-slate-500" />}
         {t.lines.map((l, i) => (
           <div key={i} className="border-t border-slate-100 pt-2">
             <div className="flex items-start gap-2">

@@ -52,7 +52,7 @@ export default function Sentence({ text, dict, newChars = [], pinyinMode = 'all'
               hanIdx++;
               const showPy = pinyinMode === 'all' || (pinyinMode === 'new' && newSet.has(c));
               return (
-                <ruby key={ci} className="ruby-pos">
+                <ruby key={ci} className="ruby-pos mx-[0.08em]">
                   <span data-status={status || undefined} className={status ? STATUS_CLASS[status] : ''}>
                     {c}
                   </span>
