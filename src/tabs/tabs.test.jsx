@@ -104,3 +104,40 @@ describe('Pinyin in quiz', () => {
     expect(within(quiz).getByTestId('pinyin-line').textContent).toMatch(/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/);
   });
 });
+
+describe('Pinyin table', () => {
+  it('lists syllables of the level and shows example words when tapped', async () => {
+    render(<App words={words} />);
+    open('Từ vựng');
+    fireEvent.click(await screen.findByRole('button', { name: 'Phiên âm' }));
+    fireEvent.click(screen.getByRole('button', { name: 'cha' }));
+    const detail = screen.getByTestId('syllable-detail');
+    expect(within(detail).getByText('茶')).toBeInTheDocument();
+    expect(within(detail).getByText(/Trà/)).toBeInTheDocument();
+  });
+});
+
+describe('Daily words', () => {
+  it('shows new words for today and keeps the same ones after a reload', async () => {
+    const first = render(<App words={words} />);
+    open('Từ vựng');
+    fireEvent.click(await screen.findByRole('button', { name: 'Mới hôm nay' }));
+    expect(screen.getByText('你好')).toBeInTheDocument();
+    first.unmount();
+    render(<App words={words} />);
+    open('Từ vựng');
+    fireEvent.click(await screen.findByRole('button', { name: 'Mới hôm nay' }));
+    expect(screen.getByText('你好')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Lưu tất cả/ }));
+    expect(JSON.parse(localStorage.getItem('hnn:notebook'))).toHaveLength(4);
+  });
+
+  it('asks the AI for new words above the local levels', async () => {
+    localStorage.setItem('hnn:level', '7');
+    const ai = async () => JSON.stringify({ words: [{ word: '环境', pinyin: 'huánjìng', vi: 'môi trường' }] });
+    render(<App words={words} ai={ai} />);
+    open('Từ vựng');
+    fireEvent.click(await screen.findByRole('button', { name: 'Mới hôm nay' }));
+    expect(await screen.findByText('环境')).toBeInTheDocument();
+  });
+});

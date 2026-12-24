@@ -6,8 +6,16 @@ import { speak } from '../lib/speech';
 import Sentence from '../components/Sentence';
 import SayIt from '../components/SayIt';
 import LevelNote from '../components/LevelNote';
+import PhonicsPanel from '../components/PhonicsPanel';
+import DailyWords from '../components/DailyWords';
 
-export default function VocabTab() {
+const VIEWS = [
+  ['cards', 'Thẻ từ'],
+  ['daily', 'Mới hôm nay'],
+  ['pinyin', 'Phiên âm']
+];
+
+function Cards() {
   const { words, level, dict, newChars, settings, openWord, saveWord, notebook } = useApp();
   const lv = dataLevel(level);
   const [lesson, setLesson] = useState(0);
@@ -92,6 +100,30 @@ export default function VocabTab() {
           Từ tiếp →
         </button>
       </div>
+    </div>
+  );
+}
+
+export default function VocabTab() {
+  const [view, setView] = useState('cards');
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-3 gap-1 bg-slate-200/70 p-1 rounded-xl">
+        {VIEWS.map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={view === id}
+            onClick={() => setView(id)}
+            className={`py-1.5 rounded-lg text-xs font-bold ${view === id ? 'bg-white text-red-700 shadow-sm' : 'text-slate-500'}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {view === 'cards' && <Cards />}
+      {view === 'daily' && <DailyWords />}
+      {view === 'pinyin' && <PhonicsPanel />}
     </div>
   );
 }
