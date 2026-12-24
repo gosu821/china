@@ -14,6 +14,12 @@ App PWA học tiếng Trung **qua nói chuyện**. Học chữ ngay lúc nói. D
 - **Bài tập về nhà:** khi có mạng, AI giao 6 bài luyện nói (đọc to, dịch Việt sang Trung, trả lời câu hỏi). Bài dựa trên buổi nói hôm nay và sổ chữ. App tự giao sau 4 câu nói trong ngày, hoặc khi bạn mở mục Bài tập.
 - Gợi ý câu trả lời: chạm để nghe và nói thử.
 
+**Thêm:**
+- **AI nhớ về bạn:** cứ 6 câu bạn nói, AI ghi lại một hồ sơ ngắn (tên, công việc, sở thích, lỗi hay mắc). Buổi sau AI hỏi han đúng chuyện của bạn. Xem, sửa, xoá được trong ⚙.
+- **Sao lưu / khôi phục:** trong ⚙, có Copy hoặc Tải file, rồi Dán hoặc Mở file ở máy khác. Bản sao lưu không bao giờ chứa API key.
+- **Nút "Cài app"** trên thanh đầu. Trên iPhone, nút này chỉ cách thêm app vào Màn hình chính.
+- Quiz nhớ điểm và đáp án đã chọn, kể cả khi tải lại trang.
+
 **Các tab khác:** Sổ chữ (ôn theo lịch, ngắt quãng 1, 3, 7, 14... ngày), Từ vựng (thẻ từ HSK 1–4), Nghe (nghe câu chọn nghĩa, rồi nói theo), Đọc (bài khóa, đọc từng dòng để chấm), Quiz (điền từ, rồi đọc to cả câu).
 
 **Cấp độ:** HSK 1–9 hoặc **Tự do** (nói như với người bản xứ). Giáo trình có sẵn HSK 1–4 (1.831 từ). Từ cấp 5 trở lên, AI lo phần từ vựng.
@@ -36,7 +42,7 @@ Có sẵn mẫu cho Groq, OpenAI, Gemini, OpenRouter, DeepSeek, Ollama, hoặc c
 ```bash
 npm install
 npm run dev      # chạy thử
-npm test         # 111 test
+npm test         # 131 test
 npm run build    # bản build ở dist/, cài được như app (PWA)
 ```
 

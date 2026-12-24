@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { useApp } from '../state';
+import { usePersistentState } from '../lib/usePersistentState';
 import { useHskBooks } from '../lib/useHskBooks';
 import { dataLevel, fillBlank } from '../lib/hskText';
 import SayIt from '../components/SayIt';
@@ -10,20 +11,26 @@ export default function QuizTab() {
   const books = useHskBooks();
   const lv = dataLevel(level);
   const items = useMemo(() => (books?.exercises?.[String(lv)] || []).filter((e) => e.type === 'fill_blank' && e.q.includes('__')), [books, lv]);
-  const [idx, setIdx] = useState(0);
-  const [picked, setPicked] = useState(null);
-  const [score, setScore] = useState(0);
+  // Progress per level survives reloads: { idx, answers: { [index]: picked } }
+  const [prog, setProg] = usePersistentState(`quiz:${lv}`, { idx: 0, answers: {} });
+  const idx = prog.idx || 0;
+  const answers = prog.answers || {};
 
   if (!books) return <p className="text-center text-sm text-slate-400 py-10">Đang tải bài tập...</p>;
   const it = items[idx % Math.max(items.length, 1)];
   if (!it) return <p className="text-sm text-slate-500">Chưa có bài tập cho cấp này.</p>;
   const full = fillBlank(it.q, it.answer);
+  const key = String(idx % items.length);
+  const picked = answers[key] ?? null;
+  const score = Object.entries(answers).filter(([i, a]) => items[Number(i)]?.answer === a).length;
+  const answered = Object.keys(answers).length;
 
   const choose = (o) => {
     if (picked) return;
-    setPicked(o);
-    if (o === it.answer) setScore((s) => s + 1);
+    setProg((p) => ({ ...p, answers: { ...(p.answers || {}), [key]: o } }));
   };
+  const nextQ = () => setProg((p) => ({ ...p, idx: (p.idx || 0) + 1 }));
+  const restart = () => setProg({ idx: 0, answers: {} });
 
   return (
     <div data-testid="quiz" className="space-y-3">
@@ -32,7 +39,14 @@ export default function QuizTab() {
         <span>
           Câu {(idx % items.length) + 1}/{items.length} · Bài {it.lesson}
         </span>
-        <span className="font-bold text-emerald-700">Điểm: {score}</span>
+        <span className="flex items-center gap-2">
+          <span className="font-bold text-emerald-700">
+            Điểm: {score}/{answered}
+          </span>
+          <button type="button" onClick={restart} className="text-[11px] underline text-slate-500">
+            Làm lại
+          </button>
+        </span>
       </div>
       <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
         <p className="text-xl leading-relaxed" style={{ fontFamily: '"Noto Sans SC",sans-serif' }}>
@@ -62,7 +76,7 @@ export default function QuizTab() {
               {picked === it.answer ? '✓ Đúng!' : `✗ Đáp án: ${it.answer}`} Đọc to cả câu:
             </p>
             <SayIt target={full} size="text-lg" />
-            <button type="button" onClick={() => { setIdx((i) => i + 1); setPicked(null); }} className="w-full py-2 rounded-xl bg-red-600 text-white text-sm font-semibold">
+            <button type="button" onClick={nextQ} className="w-full py-2 rounded-xl bg-red-600 text-white text-sm font-semibold">
               Câu tiếp →
             </button>
           </div>

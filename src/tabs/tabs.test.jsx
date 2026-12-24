@@ -69,3 +69,29 @@ describe('Quiz tab', () => {
     expect(within(quiz).getByText(/Điểm: 1/)).toBeInTheDocument();
   });
 });
+
+describe('Quiz progress', () => {
+  it('keeps score and answers after the app reloads', async () => {
+    const first = render(<App words={words} />);
+    open('Quiz');
+    let quiz = await screen.findByTestId('quiz');
+    const right = within(quiz).getAllByRole('button', { name: /^Chọn/ }).find((b) => b.dataset.correct === 'true');
+    fireEvent.click(right);
+    first.unmount();
+
+    render(<App words={words} />);
+    open('Quiz');
+    quiz = await screen.findByTestId('quiz');
+    expect(within(quiz).getByText(/Điểm: 1/)).toBeInTheDocument();
+    expect(within(quiz).getByText(/Đúng/)).toBeInTheDocument();
+  });
+
+  it('can restart the quiz from zero', async () => {
+    render(<App words={words} />);
+    open('Quiz');
+    const quiz = await screen.findByTestId('quiz');
+    fireEvent.click(within(quiz).getAllByRole('button', { name: /^Chọn/ }).find((b) => b.dataset.correct === 'true'));
+    fireEvent.click(within(quiz).getByRole('button', { name: /Làm lại/ }));
+    expect(within(quiz).getByText(/Điểm: 0/)).toBeInTheDocument();
+  });
+});
