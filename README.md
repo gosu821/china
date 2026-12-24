@@ -55,6 +55,22 @@ Dữ liệu lưu trong trình duyệt (localStorage). App chỉ gửi dữ liệ
 
 Vào ⚙ và bật **Nghe lâu hơn**. Mic sẽ không ngắt khi bạn ngừng giữa câu, mà chờ đủ số giây im lặng bạn chọn (2–15 giây) rồi mới dừng. Bấm lại nút mic để dừng ngay. Nếu dùng Whisper, mic luôn ghi cho tới khi bạn bấm dừng.
 
+## Đăng nhập Google
+
+Khi có Client ID, mở web phải đăng nhập Google. Dữ liệu học lưu trong thư mục riêng của app trên Google Drive của từng người. Chat và API key không tải lên. Tài khoản đầu tiên đăng nhập trên máy giữ dữ liệu đã có sẵn. Phiên Google dài khoảng 1 giờ, sau đó bấm nút "Đồng bộ" để lưu tiếp.
+
+Tạo Client ID (một lần, miễn phí):
+
+1. Vào https://console.cloud.google.com, tạo project.
+2. APIs & Services → Library → bật **Google Drive API**.
+3. OAuth consent screen: chọn External, điền tên app và email, thêm scope `drive.appdata`, rồi Publish app.
+4. Credentials → Create credentials → OAuth client ID → **Web application**. Authorized JavaScript origins: `https://gosu821.github.io`.
+5. Đặt Client ID vào `src/config.js`, hoặc biến `VITE_GOOGLE_CLIENT_ID` trong GitHub (Settings → Secrets and variables → Actions → Variables).
+
+## Cập nhật
+
+Khi có bản mới, app hiện thanh "Có bản cập nhật mới" với nút **Tải lại**.
+
 ## Bản web
 
 Bản web: **https://gosu821.github.io/china/**. Mở bằng Chrome hoặc Edge, bấm "Cài app" để cài như ứng dụng. Trên iPhone, dùng Safari → Chia sẻ → Thêm vào MH chính.

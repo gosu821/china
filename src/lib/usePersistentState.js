@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 
-const PREFIX = 'hnn:';
+import { storagePrefix } from './accounts';
 
 const read = (key, fallback) => {
   try {
-    const raw = localStorage.getItem(PREFIX + key);
+    const raw = localStorage.getItem(storagePrefix() + key);
     return raw == null ? fallback : JSON.parse(raw);
   } catch {
     return fallback;
@@ -15,7 +15,7 @@ export function usePersistentState(key, fallback) {
   const [value, setValue] = useState(() => read(key, fallback));
   useEffect(() => {
     try {
-      localStorage.setItem(PREFIX + key, JSON.stringify(value));
+      localStorage.setItem(storagePrefix() + key, JSON.stringify(value));
     } catch {
       /* storage full or blocked */
     }

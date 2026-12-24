@@ -4,6 +4,7 @@ import { useApp, DEFAULT_SETTINGS } from '../state';
 import { PRESETS, listModels, chatCompletion } from '../lib/aiClient';
 import BackupSection from './BackupSection';
 import SyncSection from './SyncSection';
+import AccountSection from './AccountSection';
 
 const Field = ({ label, id, children, hint }) => (
   <div className="space-y-1">
@@ -189,6 +190,7 @@ export default function SettingsModal() {
         </Field>
 
         <hr />
+        <AccountSection />
         <SyncSection draft={d} set={set} />
 
         <hr />
