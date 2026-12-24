@@ -8,6 +8,7 @@ import { speak } from '../lib/speech';
 import Sentence from '../components/Sentence';
 import SayIt from '../components/SayIt';
 import HomeworkPanel from '../components/HomeworkPanel';
+import { buildMemoryMessages, normalizeMemory, shouldUpdateMemory } from '../lib/memory';
 import { buildHomeworkMessages, normalizeHomework, recordAttempt, progress, shouldAutoAssign } from '../lib/homework';
 
 function useOnline() {
@@ -226,7 +227,7 @@ function Message({ m, isLast, onSuggestion }) {
 
 export default function SpeakTab() {
   const app = useApp();
-  const { settings, level, savedWords, knownSample, askJson, addEntries, topicPacks, setTopicPacks, setShowSettings, aiReady } = app;
+  const { settings, level, savedWords, knownSample, askJson, addEntries, topicPacks, setTopicPacks, setShowSettings, aiReady, aiMemory, setAiMemory, memoryAt, setMemoryAt } = app;
   const [messages, setMessages] = usePersistentState('chat', [GREETING]);
   const [mode, setMode] = useState('zh'); // zh | vi
   const [input, setInput] = useState('');
@@ -312,12 +313,20 @@ export default function SpeakTab() {
     setLoading(true);
     try {
       const { json, raw } = await askJson(
-        buildChatMessages({ level, history, savedWords, knownSample, topic: manualTopic })
+        buildChatMessages({ level, history, savedWords, knownSample, topic: manualTopic, memory: aiMemory })
       );
       const r = normalizeChatReply(json, raw);
       addEntries(r.newWords);
       setMessages((prev) => [...prev, { role: 'ai', hanzi: r.reply.hanzi, vi: r.reply.vi, correction: r.correction, suggestions: r.suggestions, newWords: r.newWords }]);
       if (settings.autoSpeak) speak(r.reply.hanzi, { rate: settings.rate });
+      const userCount = history.filter((m) => m.role === 'user').length;
+      if (shouldUpdateMemory(userCount, memoryAt)) {
+        setMemoryAt(userCount);
+        const full = [...history, { role: 'ai', hanzi: r.reply.hanzi }];
+        askJson(buildMemoryMessages({ oldMemory: aiMemory, history: full }))
+          .then(({ json }) => setAiMemory((old) => normalizeMemory(json, old)))
+          .catch(() => {});
+      }
       const todayTurns = history.filter((m) => m.role === 'user' && isToday(m.at)).length;
       if (todayTurns >= HOMEWORK_AFTER_TURNS && canAutoAssign) assignHomework();
       const t = manualTopic || r.topic;
@@ -363,6 +372,7 @@ export default function SpeakTab() {
 
   const reset = () => {
     setMessages([GREETING]);
+    setMemoryAt(0);
     setTeach(null);
     setTopic('');
   };

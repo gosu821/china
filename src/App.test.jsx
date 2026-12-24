@@ -38,6 +38,7 @@ const homeworkJson = {
 const fakeAi = () =>
   vi.fn(async (messages) => {
     const sys = messages[0].content;
+    if (sys.includes('hồ sơ ngắn')) return JSON.stringify({ memory: 'Là giáo viên, thích trà.' });
     if (sys.includes('giao bài tập về nhà')) return JSON.stringify(homeworkJson);
     if (sys.includes('chưa biết nói')) return JSON.stringify(teachJson);
     if (sys.includes('Soạn')) return '```json\n' + JSON.stringify(topicJson) + '\n```';
@@ -212,5 +213,42 @@ describe('Homework', () => {
     expect(await screen.findByText(/Đang offline/)).toBeInTheDocument();
     expect(ai).not.toHaveBeenCalled();
     spy.mockRestore();
+  });
+});
+
+describe('AI memory', () => {
+  const chatOnce = async (t) => {
+    sendText(t);
+    await waitFor(() => expect(screen.queryByText(/đang trả lời/)).toBeNull());
+  };
+
+  it('updates the learner profile every 6 messages and uses it in later chats', async () => {
+    const ai = fakeAi();
+    render(<App ai={ai} words={words} />);
+    for (const t of ['一', '二', '三', '四', '五', '六']) await chatOnce(t);
+    await waitFor(() => expect(JSON.parse(localStorage.getItem('hnn:aiMemory'))).toBe('Là giáo viên, thích trà.'));
+    await chatOnce('七');
+    const chatCalls = ai.mock.calls.filter((c) => c[0][0].content.includes('小语'));
+    expect(chatCalls.at(-1)[0][0].content).toContain('Là giáo viên, thích trà.');
+  });
+
+  it('starts counting again after a new conversation', async () => {
+    localStorage.setItem('hnn:memoryAt', JSON.stringify(6));
+    const ai = fakeAi();
+    render(<App ai={ai} words={words} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Cuộc trò chuyện mới' }));
+    for (const t of ['一', '二', '三', '四', '五', '六']) await chatOnce(t);
+    await waitFor(() => expect(ai.mock.calls.some((c) => c[0][0].content.includes('hồ sơ ngắn'))).toBe(true));
+  });
+
+  it('lets the learner see and edit the profile in settings', () => {
+    localStorage.setItem('hnn:aiMemory', JSON.stringify('Tên An.'));
+    render(<App words={words} />);
+    fireEvent.click(screen.getByRole('button', { name: /Cài đặt AI/ }));
+    const box = screen.getByLabelText('AI nhớ về bạn');
+    expect(box).toHaveValue('Tên An.');
+    fireEvent.change(box, { target: { value: 'Tên Bình.' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu' }));
+    expect(JSON.parse(localStorage.getItem('hnn:aiMemory'))).toBe('Tên Bình.');
   });
 });

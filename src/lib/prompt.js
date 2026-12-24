@@ -13,10 +13,11 @@ const toTurns = (history) =>
     content: m.hanzi
   }));
 
-export function buildChatMessages({ level, history, savedWords = [], knownSample = [], topic = '' }) {
+export function buildChatMessages({ level, history, savedWords = [], knownSample = [], topic = '', memory = '' }) {
   const lines = [
     'Bạn là bạn nói chuyện tiếng Trung (tên 小语) cho người Việt đang học nói. Mục tiêu: người học giao tiếp được và hiểu được.',
     scopeText(level),
+    memory ? `Hồ sơ người học (từ các buổi trước, dùng để hỏi han cá nhân hóa): ${memory}` : '',
     topic ? `Chủ đề hội thoại: ${topic}. Đóng vai phù hợp với chủ đề này.` : 'Chủ đề: tự do, hỏi han đời sống hằng ngày.',
     savedWords.length ? `Người học đang ôn các từ sau, hãy khéo léo dùng lại khi tự nhiên: ${savedWords.slice(-30).join('、')}.` : '',
     knownSample.length ? `Từ người học đã biết (ưu tiên dùng): ${knownSample.slice(0, 60).join('、')}.` : '',

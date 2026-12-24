@@ -16,8 +16,9 @@ const Field = ({ label, id, children, hint }) => (
 const inputCls = 'w-full h-10 px-3 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:border-red-500';
 
 export default function SettingsModal() {
-  const { settings, setSettings, setShowSettings } = useApp();
+  const { settings, setSettings, setShowSettings, aiMemory, setAiMemory } = useApp();
   const [d, setD] = useState({ ...DEFAULT_SETTINGS, ...settings });
+  const [mem, setMem] = useState(aiMemory || '');
   const [models, setModels] = useState([]);
   const [status, setStatus] = useState(null); // {ok, msg}
   const [busy, setBusy] = useState(false);
@@ -70,6 +71,7 @@ export default function SettingsModal() {
 
   const save = () => {
     setSettings(d);
+    setAiMemory(mem.trim());
     setShowSettings(false);
   };
 
@@ -170,6 +172,11 @@ export default function SettingsModal() {
             <input type="checkbox" checked={!!d[k]} onChange={(e) => set(k, e.target.checked)} className="w-4 h-4 accent-red-600" /> {label}
           </label>
         ))}
+
+        <hr />
+        <Field label="AI nhớ về bạn" id="aiMemory" hint="AI tự ghi sau mỗi 6 câu bạn nói, để hỏi han đúng chuyện của bạn. Sửa hoặc xoá tùy ý.">
+          <textarea id="aiMemory" rows={3} value={mem} onChange={(e) => setMem(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm" placeholder="(chưa có)" />
+        </Field>
 
         <button type="button" onClick={save} className="w-full py-2.5 rounded-xl bg-red-600 text-white font-bold">
           Lưu

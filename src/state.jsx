@@ -47,6 +47,8 @@ export function AppProvider({ children, ai, words: wordsOverride }) {
   const [notebook, setNotebook] = usePersistentState('notebook', []);
   const [extraEntries, setExtraEntries] = usePersistentState('extraEntries', []);
   const [topicPacks, setTopicPacks] = usePersistentState('topicPacks', {});
+  const [aiMemory, setAiMemory] = usePersistentState('aiMemory', '');
+  const [memoryAt, setMemoryAt] = usePersistentState('memoryAt', 0);
   const [words, setWords] = useState(wordsOverride || []);
   const [openedWord, setOpenedWord] = useState(null);
   const [showSettings, setShowSettings] = useState(false);
@@ -135,6 +137,10 @@ export function AppProvider({ children, ai, words: wordsOverride }) {
     addEntries,
     topicPacks,
     setTopicPacks,
+    aiMemory,
+    setAiMemory,
+    memoryAt,
+    setMemoryAt,
     callAi,
     askJson,
     aiReady,
