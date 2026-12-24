@@ -1,8 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, within, act } from '@testing-library/react';
 import App from './App';
-import { fakeGitHub } from './test/fakeGitHub';
-import { GIST_DESC } from './lib/gistSync';
 
 const words = [
   { level: 1, lesson: 1, hanzi: '你好', pinyin: 'nǐ hǎo', meaning: 'Xin chào', example: { hanzi: '你好！', vi: 'Chào!' } },
@@ -303,81 +301,19 @@ describe('Install app', () => {
   });
 });
 
-describe('Sync bookkeeping', () => {
-  it('remembers deleted notebook words so sync does not bring them back', () => {
-    localStorage.setItem('hnn:notebook', JSON.stringify([{ hanzi: '米饭', meaning: 'cơm', box: 0, due: 9e15, addedAt: 0 }]));
-    render(<App words={words} />);
-    fireEvent.click(screen.getByRole('tab', { name: /Sổ chữ/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Xoá 米饭' }));
-    expect(JSON.parse(localStorage.getItem('hnn:notebook'))).toEqual([]);
-    expect(JSON.parse(localStorage.getItem('hnn:notebookDeleted')).米饭).toBeGreaterThan(0);
-  });
-
-  it('does not stamp the AI memory when saving settings without editing it', () => {
-    localStorage.setItem('hnn:aiMemory', JSON.stringify('Tên An.'));
-    localStorage.setItem('hnn:aiMemoryAt', JSON.stringify(5));
+describe('No sync, data stays on the device', () => {
+  it('has no sync or account section in settings', () => {
     render(<App words={words} />);
     fireEvent.click(screen.getByRole('button', { name: /Cài đặt AI/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Lưu', exact: true }));
-    expect(JSON.parse(localStorage.getItem('hnn:aiMemoryAt'))).toBe(5);
+    expect(screen.queryByText(/Đồng bộ|GitHub|Đăng xuất/)).not.toBeInTheDocument();
   });
 
-  it('stamps the AI memory when the learner edits it', () => {
+  it('erases a GitHub token saved by the old sync', () => {
+    localStorage.setItem('hnn:settings', JSON.stringify({ syncToken: 'ghp_old', syncGistId: 'g1', apiKey: 'k' }));
     render(<App words={words} />);
-    fireEvent.click(screen.getByRole('button', { name: /Cài đặt AI/ }));
-    fireEvent.change(screen.getByLabelText('AI nhớ về bạn'), { target: { value: 'Tên An.' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Lưu', exact: true }));
-    expect(JSON.parse(localStorage.getItem('hnn:aiMemoryAt'))).toBeGreaterThan(0);
-  });
-});
-
-describe('GitHub Gist sync', () => {
-  it('syncs now from settings: creates a private gist and remembers its id', async () => {
-    const gh = fakeGitHub();
-    vi.stubGlobal('fetch', gh);
-    localStorage.setItem('hnn:notebook', JSON.stringify([{ hanzi: '米饭', box: 0, due: 9e15, addedAt: 1, updatedAt: 1 }]));
-    render(<App words={words} />);
-    fireEvent.click(screen.getByRole('button', { name: /Cài đặt AI/ }));
-    fireEvent.change(screen.getByLabelText('GitHub token'), { target: { value: 'ghp_ok' } });
-    fireEvent.click(screen.getByRole('button', { name: /Đồng bộ ngay/ }));
-    expect(await screen.findByText(/Đã đồng bộ/)).toBeInTheDocument();
-    expect(gh.gists[0].content).toContain('米饭');
-    const saved = JSON.parse(localStorage.getItem('hnn:settings'));
-    expect(saved.syncGistId).toBe('g1');
-    expect(saved.syncToken).toBe('ghp_ok');
-    vi.unstubAllGlobals();
-  });
-
-  it('shows the GitHub error for a bad token', async () => {
-    vi.stubGlobal('fetch', fakeGitHub());
-    render(<App words={words} />);
-    fireEvent.click(screen.getByRole('button', { name: /Cài đặt AI/ }));
-    fireEvent.change(screen.getByLabelText('GitHub token'), { target: { value: 'nope' } });
-    fireEvent.click(screen.getByRole('button', { name: /Đồng bộ ngay/ }));
-    expect(await screen.findByText(/401/)).toBeInTheDocument();
-    vi.unstubAllGlobals();
-  });
-
-  it('auto-syncs on app start and pulls words from another device', async () => {
-    const gh = fakeGitHub([
-      { id: 'g7', description: GIST_DESC, content: JSON.stringify({ app: 'han-ngu-noi', data: { notebook: [{ hanzi: '面条', updatedAt: 5 }] } }) }
-    ]);
-    vi.stubGlobal('fetch', gh);
-    localStorage.setItem('hnn:settings', JSON.stringify({ syncToken: 'ghp_ok', autoSync: true }));
-    render(<App words={words} />);
-    await waitFor(() => expect(JSON.parse(localStorage.getItem('hnn:notebook') || '[]').map((c) => c.hanzi)).toContain('面条'));
-    expect(gh.calls.some((c) => c.method === 'PATCH')).toBe(true);
-    vi.unstubAllGlobals();
-  });
-
-  it('does not auto-sync without a token', async () => {
-    const gh = fakeGitHub();
-    vi.stubGlobal('fetch', gh);
-    localStorage.setItem('hnn:settings', JSON.stringify({ autoSync: true }));
-    render(<App words={words} />);
-    await new Promise((r) => setTimeout(r, 50));
-    expect(gh.calls).toHaveLength(0);
-    vi.unstubAllGlobals();
+    const saved = localStorage.getItem('hnn:settings');
+    expect(saved).not.toContain('ghp_old');
+    expect(JSON.parse(saved).apiKey).toBe('k');
   });
 });
 

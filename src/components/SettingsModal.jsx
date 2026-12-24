@@ -3,8 +3,6 @@ import { X, RefreshCw, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useApp, DEFAULT_SETTINGS } from '../state';
 import { PRESETS, listModels, chatCompletion } from '../lib/aiClient';
 import BackupSection from './BackupSection';
-import SyncSection from './SyncSection';
-import AccountSection from './AccountSection';
 
 const Field = ({ label, id, children, hint }) => (
   <div className="space-y-1">
@@ -188,10 +186,6 @@ export default function SettingsModal() {
         <Field label="AI nhớ về bạn" id="aiMemory" hint="AI tự ghi sau mỗi 6 câu bạn nói, để hỏi han đúng chuyện của bạn. Sửa hoặc xoá tùy ý.">
           <textarea id="aiMemory" rows={3} value={mem} onChange={(e) => setMem(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm" placeholder="(chưa có)" />
         </Field>
-
-        <hr />
-        <AccountSection />
-        <SyncSection draft={d} set={set} />
 
         <hr />
         <BackupSection />
