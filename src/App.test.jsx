@@ -252,3 +252,35 @@ describe('AI memory', () => {
     expect(JSON.parse(localStorage.getItem('hnn:aiMemory'))).toBe('Tên Bình.');
   });
 });
+
+describe('Backup', () => {
+  it('restores pasted backup text from settings', () => {
+    render(<App words={words} />);
+    fireEvent.click(screen.getByRole('button', { name: /Cài đặt AI/ }));
+    const text = JSON.stringify({ app: 'han-ngu-noi', version: 1, data: { notebook: [{ hanzi: '面条', box: 0, due: 0 }] } });
+    fireEvent.change(screen.getByLabelText('Dán dữ liệu sao lưu'), { target: { value: text } });
+    fireEvent.click(screen.getByRole('button', { name: 'Khôi phục' }));
+    expect(JSON.parse(localStorage.getItem('hnn:notebook'))[0].hanzi).toBe('面条');
+    expect(screen.getByText(/Đã khôi phục/)).toBeInTheDocument();
+  });
+
+  it('shows an error for bad backup text', () => {
+    render(<App words={words} />);
+    fireEvent.click(screen.getByRole('button', { name: /Cài đặt AI/ }));
+    fireEvent.change(screen.getByLabelText('Dán dữ liệu sao lưu'), { target: { value: 'abc' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Khôi phục' }));
+    expect(screen.getByText(/không hợp lệ/)).toBeInTheDocument();
+  });
+
+  it('copies a backup without API keys', async () => {
+    localStorage.setItem('hnn:settings', JSON.stringify({ apiKey: 'sk-secret', model: 'm' }));
+    const writes = [];
+    Object.assign(navigator, { clipboard: { writeText: async (t) => writes.push(t) } });
+    render(<App words={words} />);
+    fireEvent.click(screen.getByRole('button', { name: /Cài đặt AI/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Copy sao lưu/ }));
+    await waitFor(() => expect(writes).toHaveLength(1));
+    expect(writes[0]).toContain('han-ngu-noi');
+    expect(writes[0]).not.toContain('sk-secret');
+  });
+});
