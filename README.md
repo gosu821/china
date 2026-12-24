@@ -51,6 +51,10 @@ Deploy lên Vercel thì có thêm `api/tts.js`: giọng đọc dự phòng cho m
 
 Dữ liệu lưu trong trình duyệt (localStorage). App chỉ gửi dữ liệu tới API AI bạn cài, và tới gist của bạn nếu bật đồng bộ.
 
+## Micro nghe lâu hơn
+
+Vào ⚙ và bật **Nghe lâu hơn**. Mic sẽ không ngắt khi bạn ngừng giữa câu, mà chờ đủ số giây im lặng bạn chọn (2–15 giây) rồi mới dừng. Bấm lại nút mic để dừng ngay. Nếu dùng Whisper, mic luôn ghi cho tới khi bạn bấm dừng.
+
 ## Bản web
 
 Bản web: **https://gosu821.github.io/china/**. Mở bằng Chrome hoặc Edge, bấm "Cài app" để cài như ứng dụng. Trên iPhone, dùng Safari → Chia sẻ → Thêm vào MH chính.

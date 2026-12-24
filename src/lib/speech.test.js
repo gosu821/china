@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { pickVoice, chooseSttEngine } from './speech';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { pickVoice, chooseSttEngine, startListening } from './speech';
 
 const v = (name, lang, localService = true) => ({ name, lang, localService });
 
@@ -31,5 +31,78 @@ describe('chooseSttEngine', () => {
   });
   it('returns none when nothing works', () => {
     expect(chooseSttEngine({ hasBrowserStt: false, hasRecorder: true, sttModel: '', prefer: 'auto' })).toBe('none');
+  });
+});
+
+describe('startListening long listen', () => {
+  let recs;
+  class FakeSR {
+    constructor() {
+      recs.push(this);
+      this.started = 0;
+    }
+    start() {
+      this.started++;
+    }
+    stop() {
+      this.onend?.();
+    }
+    say(text, isFinal = true) {
+      const r = [{ transcript: text }];
+      r.isFinal = isFinal;
+      this.onresult?.({ resultIndex: 0, results: [r] });
+    }
+  }
+  beforeEach(() => {
+    recs = [];
+    vi.useFakeTimers();
+    window.SpeechRecognition = FakeSR;
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    delete window.SpeechRecognition;
+  });
+
+  it('stops after the first pause by default', () => {
+    const onFinal = vi.fn();
+    startListening({ engine: 'browser', onFinal });
+    expect(recs[0].continuous).toBe(false);
+    recs[0].say('我吃饭');
+    recs[0].onend();
+    expect(onFinal).toHaveBeenCalledWith('我吃饭');
+  });
+
+  it('keeps listening through short pauses when long listen is on', () => {
+    const onFinal = vi.fn();
+    const onPartial = vi.fn();
+    startListening({ engine: 'browser', onFinal, onPartial, holdMs: 4000 });
+    expect(recs[0].continuous).toBe(true);
+    recs[0].say('我今天');
+    vi.advanceTimersByTime(1500);
+    recs[0].onend(); // browser ended on its own after a pause
+    expect(onFinal).not.toHaveBeenCalled();
+    expect(recs.length + recs[0].started).toBeGreaterThan(2); // restarted
+    const cur = recs.at(-1);
+    cur.say('吃面条');
+    expect(onPartial).toHaveBeenLastCalledWith('我今天吃面条');
+  });
+
+  it('ends with the whole text after the silence time', () => {
+    const onFinal = vi.fn();
+    startListening({ engine: 'browser', onFinal, holdMs: 4000 });
+    recs[0].say('我今天');
+    recs[0].onend();
+    recs.at(-1).say('吃面条');
+    vi.advanceTimersByTime(4500);
+    expect(onFinal).toHaveBeenCalledTimes(1);
+    expect(onFinal).toHaveBeenCalledWith('我今天吃面条');
+  });
+
+  it('ends at once when the learner taps stop', () => {
+    const onFinal = vi.fn();
+    const c = startListening({ engine: 'browser', onFinal, holdMs: 4000 });
+    recs[0].say('你好');
+    c.stop();
+    expect(onFinal).toHaveBeenCalledWith('你好');
   });
 });

@@ -38,6 +38,7 @@ export function useMic(onFinal) {
         engine,
         lang,
         ai: settings,
+        holdMs: settings.longListen ? Math.max(1, Number(settings.silenceSec) || 4) * 1000 : 0,
         onPartial: setPartial,
         onFinal: (t) => {
           setListening(false);

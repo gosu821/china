@@ -451,3 +451,20 @@ describe('Pinyin on every Chinese sentence', () => {
     expect(screen.getByLabelText('Pinyin')).toHaveValue('none');
   });
 });
+
+describe('Long listen option', () => {
+  it('has a long listen switch with a silence time in settings, off by default', () => {
+    render(<App words={words} />);
+    fireEvent.click(screen.getByRole('button', { name: /Cài đặt AI/ }));
+    const box = screen.getByLabelText(/Nghe lâu hơn/);
+    expect(box).not.toBeChecked();
+    fireEvent.click(box);
+    const sec = screen.getByLabelText(/Chờ im lặng/);
+    expect(sec).toHaveValue('4');
+    fireEvent.change(sec, { target: { value: '8' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu' }));
+    const saved = JSON.parse(localStorage.getItem('hnn:settings'));
+    expect(saved.longListen).toBe(true);
+    expect(saved.silenceSec).toBe(8);
+  });
+});
