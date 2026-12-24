@@ -22,12 +22,7 @@ export const DEFAULT_SETTINGS = {
   longListen: false,
   silenceSec: 4,
   autoTopicPack: true,
-  autoHomework: true,
-  syncToken: '',
-  syncGistId: '',
-  autoSync: true,
-  lastSyncAt: 0,
-  lastSyncError: ''
+  autoHomework: true
 };
 
 export const NO_AI_ERROR = 'Chưa cài AI. Bấm ⚙ để nhập Base URL, API Key và model.';
@@ -59,6 +54,9 @@ export function AppProvider({ children, ai, words: wordsOverride }) {
     return s;
   }, [settingsRaw]);
   useEffect(() => {
+    // The old Gist sync is gone: do not keep its GitHub token around.
+    if (settingsRaw?.syncToken !== undefined)
+      setSettings(({ syncToken, syncGistId, autoSync, lastSyncAt, lastSyncError, ...rest }) => rest);
     if (!settingsRaw?.pinyinV2) setSettings((p) => ({ ...p, pinyinMode: 'all', pinyinV2: true }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -66,23 +64,8 @@ export function AppProvider({ children, ai, words: wordsOverride }) {
   const [notebook, setNotebook] = usePersistentState('notebook', []);
   const [extraEntries, setExtraEntries] = usePersistentState('extraEntries', []);
   const [topicPacks, setTopicPacks] = usePersistentState('topicPacks', {});
-  const [aiMemory, setAiMemoryRaw] = usePersistentState('aiMemory', '');
-  const [, setAiMemoryAt] = usePersistentState('aiMemoryAt', 0);
-  const [, setNotebookDeleted] = usePersistentState('notebookDeleted', {});
-  const setAiMemory = useCallback(
-    (v) => {
-      setAiMemoryRaw(v);
-      setAiMemoryAt(Date.now());
-    },
-    [setAiMemoryRaw, setAiMemoryAt]
-  );
-  const deleteWord = useCallback(
-    (hanzi) => {
-      setNotebook((nb) => nb.filter((x) => x.hanzi !== hanzi));
-      setNotebookDeleted((d) => ({ ...d, [hanzi]: Date.now() }));
-    },
-    [setNotebook, setNotebookDeleted]
-  );
+  const [aiMemory, setAiMemory] = usePersistentState('aiMemory', '');
+  const deleteWord = useCallback((hanzi) => setNotebook((nb) => nb.filter((x) => x.hanzi !== hanzi)), [setNotebook]);
   const [memoryAt, setMemoryAt] = usePersistentState('memoryAt', 0);
   const [words, setWords] = useState(wordsOverride || []);
   const [openedWord, setOpenedWord] = useState(null);

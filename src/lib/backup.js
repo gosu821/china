@@ -1,10 +1,9 @@
-import { storagePrefix } from './accounts';
+const PREFIX = 'hnn:';
 
 const SECRET_KEYS = ['apiKey', 'sttApiKey', 'syncToken'];
 
 const readAll = () => {
   const data = {};
-  const PREFIX = storagePrefix();
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
     if (!k || !k.startsWith(PREFIX)) continue;
@@ -42,7 +41,6 @@ export function importBackup(text) {
   if (!parsed || parsed.app !== 'han-ngu-noi' || typeof parsed.data !== 'object') {
     throw new Error('Dữ liệu sao lưu không hợp lệ');
   }
-  const PREFIX = storagePrefix();
   const entries = Object.entries(parsed.data);
   for (const [k, v] of entries) {
     let value = v;
