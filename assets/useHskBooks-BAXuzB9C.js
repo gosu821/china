@@ -1,0 +1,1 @@
+import{b as e,u as t,y as n}from"./index-BDcabAcM.js";var r=e(n(),1),i=null;function a(){let[e,n]=r.useState(i);return r.useEffect(()=>{if(i)return;let e=!0;return t(()=>import(`./hskData-vgDrSQi8.js`).then(t=>()=>{i={texts:t.HSK_TEXTS,exercises:t.HSK_EXERCISES},e&&n(i)}),[],import.meta.url),()=>{e=!1}},[]),e}export{a as t};
