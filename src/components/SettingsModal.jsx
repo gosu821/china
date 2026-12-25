@@ -88,6 +88,16 @@ export default function SettingsModal({ page = false }) {
           hoặc AI agent riêng của bạn. Key chỉ lưu trên máy này.
         </p>
 
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" checked={d.freeAi !== false} onChange={(e) => set('freeAi', e.target.checked)} className="w-5 h-5 mt-0.5 accent-brand-600" />
+          <span>
+            Dùng AI miễn phí khi chưa nhập API
+            <span className="block text-[11px] text-slate-500">
+              Dịch vụ công khai Pollinations, khoảng 45 giây 1 câu. Câu bạn nói được gửi tới họ, đừng nói chuyện riêng tư. Tắt đi thì chỉ dùng câu mẫu trong máy.
+            </span>
+          </span>
+        </label>
+
         <Field label="Nhà cung cấp" id="preset">
           <select id="preset" className={inputCls} value={d.preset} onChange={(e) => pickPreset(e.target.value)}>
             {PRESETS.map((p) => (

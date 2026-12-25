@@ -61,7 +61,7 @@ function Shell() {
         )}
         <div className="flex-1 min-w-0">
           <h1 className="font-bold text-2xl leading-tight">{title}</h1>
-          {root === '' && <p className="text-xs text-slate-500">{aiReady ? 'Nói chuyện để học tiếng Trung' : 'Đang học không cần API'}</p>}
+          {root === '' && <p className="text-xs text-slate-500">{aiReady ? 'Nói chuyện để học tiếng Trung' : 'Học ngay, không cần nhập API'}</p>}
         </div>
         <InstallButton />
         {root !== 'cai-dat' && (
