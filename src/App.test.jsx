@@ -108,6 +108,7 @@ describe('Speak tab', () => {
   });
 
   it('chats with the built-in partner when no API is set up', async () => {
+    localStorage.setItem('hnn:settings', JSON.stringify({ freeAi: false }));
     render(<App words={words} />);
     expect(screen.getByText(/Chế độ không cần API/)).toBeInTheDocument();
     sendText('我喜欢喝茶');
@@ -118,6 +119,7 @@ describe('Speak tab', () => {
   });
 
   it('teaches a known Vietnamese sentence without an API', async () => {
+    localStorage.setItem('hnn:settings', JSON.stringify({ freeAi: false }));
     render(<App words={words} />);
     fireEvent.click(screen.getByRole('button', { name: /Nói Việt/ }));
     sendText('Tôi muốn uống trà');
@@ -126,6 +128,7 @@ describe('Speak tab', () => {
   });
 
   it('says so when a Vietnamese sentence needs the AI', async () => {
+    localStorage.setItem('hnn:settings', JSON.stringify({ freeAi: false }));
     render(<App words={words} />);
     fireEvent.click(screen.getByRole('button', { name: /Nói Việt/ }));
     sendText('Con mèo nhà hàng xóm trèo cây');
@@ -492,5 +495,45 @@ describe('Check what you said before sending', () => {
     expect(within(card).getAllByText('wǒ').length).toBeGreaterThan(0);
     expect(within(card).getByRole('button', { name: /Gửi câu này/ })).toBeInTheDocument();
     expect(within(card).queryByText(/tự gửi/)).not.toBeInTheDocument();
+  });
+});
+
+describe('Free AI, no key needed', () => {
+  const answer = (content) => vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content } }] }) }));
+  const realFetch = globalThis.fetch;
+  afterEach(() => {
+    globalThis.fetch = realFetch;
+  });
+
+  it('talks through the public service without any setup, and never sends the learner profile', async () => {
+    localStorage.setItem('hnn:aiMemory', JSON.stringify('Tên An, sống ở Huế.'));
+    globalThis.fetch = answer(JSON.stringify({ reply: { hanzi: '茶很好喝。', vi: 'Trà ngon lắm.' } }));
+    render(<App words={words} />);
+    expect(screen.getByText(/AI miễn phí/)).toBeInTheDocument();
+    sendText('我喜欢喝茶');
+    await screen.findByText('Trà ngon lắm.');
+    const [url, init] = globalThis.fetch.mock.calls[0];
+    expect(url).toBe('https://text.pollinations.ai/openai/chat/completions');
+    expect(init.headers.Authorization).toBeUndefined();
+    expect(init.body).not.toContain('Huế');
+    expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('falls back to the built-in partner when the free service refuses', async () => {
+    globalThis.fetch = vi.fn(async () => ({ ok: false, status: 402, text: async () => 'Free limit reached' }));
+    render(<App words={words} />);
+    sendText('我喜欢喝茶');
+    const chat = screen.getByTestId('chat');
+    await waitFor(() => expect(hanziOf(chat)).toContain('你喜欢喝什么'));
+    expect(screen.getByText(/đây là câu mẫu/)).toBeInTheDocument();
+    expect(screen.queryByText(/Lỗi 402/)).toBeNull();
+  });
+
+  it('can be switched off in settings', () => {
+    render(<App words={words} />);
+    fireEvent.click(screen.getByRole('tab', { name: /Cài đặt/ }));
+    fireEvent.click(screen.getByLabelText(/Dùng AI miễn phí/));
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu' }));
+    expect(JSON.parse(localStorage.getItem('hnn:settings')).freeAi).toBe(false);
   });
 });

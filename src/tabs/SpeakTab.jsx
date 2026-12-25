@@ -183,6 +183,7 @@ function Message({ m, isLast, onSuggestion }) {
   }
   return (
     <div className="mr-5 space-y-1.5">
+      {m.canned && <p className="text-[11px] text-slate-500">AI miễn phí đang bận, đây là câu mẫu.</p>}
       {m.correction && (
         <div className="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 space-y-1">
           <p className="text-[11px] font-bold text-amber-900">Câu của bạn nói tự nhiên hơn là:</p>
@@ -225,7 +226,7 @@ function Message({ m, isLast, onSuggestion }) {
 
 export default function SpeakTab() {
   const app = useApp();
-  const { settings, level, savedWords, knownSample, askJson, addEntries, topicPacks, setTopicPacks, setShowSettings, aiReady, aiMemory, setAiMemory, memoryAt, setMemoryAt } = app;
+  const { settings, level, savedWords, knownSample, askJson, addEntries, topicPacks, setTopicPacks, setShowSettings, aiReady, freeAi, askFreeJson, aiMemory, setAiMemory, memoryAt, setMemoryAt } = app;
   const [messages, setMessages] = usePersistentState('chat', [GREETING]);
   const [mode, setMode] = useState('zh'); // zh | vi
   const [input, setInput] = useState('');
@@ -311,11 +312,22 @@ export default function SpeakTab() {
     setLoading(true);
     try {
       let r;
+      let canned = false;
       if (aiReady) {
         const { json, raw } = await askJson(
           buildChatMessages({ level, history, savedWords, knownSample, topic: manualTopic, memory: aiMemory })
         );
         r = normalizeChatReply(json, raw);
+      } else if (freeAi) {
+        try {
+          // The learner profile stays on this device: the free service is a third party.
+          const { json, raw } = await askFreeJson(buildChatMessages({ level, history: history.slice(-8), savedWords: [], knownSample, topic: manualTopic, memory: '' }));
+          r = normalizeChatReply(json, raw);
+          if (!r.reply.hanzi) throw new Error('empty');
+        } catch {
+          r = offlineReply(history);
+          canned = true;
+        }
       } else r = offlineReply(history);
       addEntries(r.newWords);
       setMessages((prev) => {
@@ -324,7 +336,7 @@ export default function SpeakTab() {
         if (i >= 0 && next[i].hanzi === msg && !next[i].vi && r.userVi) next[i] = { ...next[i], vi: r.userVi };
         return next;
       });
-      setMessages((prev) => [...prev, { role: 'ai', hanzi: r.reply.hanzi, vi: r.reply.vi, correction: r.correction, suggestions: r.suggestions, newWords: r.newWords }]);
+      setMessages((prev) => [...prev, { role: 'ai', hanzi: r.reply.hanzi, vi: r.reply.vi, correction: r.correction, suggestions: r.suggestions, newWords: r.newWords, canned }]);
       if (settings.autoSpeak) speak(r.reply.hanzi, { rate: settings.rate });
       const userCount = history.filter((m) => m.role === 'user').length;
       if (aiReady && shouldUpdateMemory(userCount, memoryAt)) {
@@ -352,20 +364,25 @@ export default function SpeakTab() {
     const v = viText.trim();
     if (!v) return;
     setInput('');
+    const missing = () => {
+      setTeach(null);
+      setInput(v);
+      setMessages((prev) => [...prev, { role: 'error', text: freeAi ? 'AI miễn phí đang bận (khoảng 45 giây mới được 1 câu). Đợi chút rồi bấm gửi lại.' : 'Câu này chưa có trong mẫu sẵn. Thử câu ngắn hơn, hoặc cài AI trong mục Cài đặt để dịch mọi câu.' }]);
+    };
     if (!aiReady) {
       const data = offlineTeach(v);
       if (data) return setTeach({ loading: false, viText: v, data });
-      setTeach(null);
-      return setMessages((prev) => [...prev, { role: 'error', text: 'Câu này chưa có trong mẫu sẵn. Thử câu ngắn hơn, hoặc cài AI trong mục Cài đặt để dịch mọi câu.' }]);
+      if (!freeAi) return missing();
     }
     setTeach({ loading: true, viText: v });
     try {
-      const { json } = await askJson(buildTeachMessages({ level, viText: v, history: msgsRef.current.filter((m) => m.hanzi) }));
+      const { json } = await (aiReady ? askJson : askFreeJson)(buildTeachMessages({ level, viText: v, history: msgsRef.current.filter((m) => m.hanzi) }));
       const data = normalizeTeachReply(json);
       if (!data) throw new Error('AI chưa dịch được câu này, thử nói cách khác.');
       addEntries(data.words);
       setTeach({ loading: false, viText: v, data });
     } catch (e) {
+      if (!aiReady) return missing();
       setTeach(null);
       pushError(e);
     }
@@ -464,9 +481,11 @@ export default function SpeakTab() {
 
           {!aiReady && (
             <p className="text-xs bg-speak-100 text-speak-800 rounded-xl px-3 py-2">
-              Chế độ không cần API: trả lời theo mẫu sẵn, chưa sửa lỗi.{' '}
+              {freeAi
+                ? 'AI miễn phí (Pollinations): câu bạn nói được gửi tới dịch vụ này. Khoảng 45 giây 1 câu, nhanh hơn thì dùng câu mẫu.'
+                : 'Chế độ không cần API: trả lời theo mẫu sẵn, chưa sửa lỗi.'}{' '}
               <button type="button" onClick={() => go('cai-dat')} className="font-semibold underline">
-                Cài AI
+                {freeAi ? 'Dùng AI riêng' : 'Cài AI'}
               </button>
             </p>
           )}

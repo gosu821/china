@@ -32,7 +32,12 @@ Bốn mục dưới đáy: **Hôm nay** (chuỗi ngày học, việc cần làm)
 
 ## Trò chuyện không cần API
 
-Chưa cài AI vẫn nói chuyện được: app trả lời theo mẫu sẵn theo chủ đề, chạy ngay trong máy. Chế độ này không sửa lỗi, và chỉ dịch được một số câu tiếng Việt thông dụng. Cài AI để trò chuyện tự do.
+Chưa nhập API vẫn nói chuyện được:
+
+- **AI miễn phí** (mặc định): dùng dịch vụ công khai Pollinations, không cần key, khoảng 45 giây 1 câu. Câu bạn nói (và vài câu trước đó) được gửi tới dịch vụ này. Hồ sơ "AI nhớ về bạn" không được gửi. Tắt được trong Cài đặt.
+- **Câu mẫu**: khi AI miễn phí bận, bị tắt hoặc mất mạng, app trả lời theo mẫu sẵn trong máy. Không sửa lỗi, chỉ dịch được vài câu tiếng Việt thông dụng.
+
+Muốn nhanh và đầy đủ thì nhập API riêng trong Cài đặt.
 
 ## Kiểm tra câu trước khi gửi
 

@@ -11,6 +11,9 @@ export const PRESETS = [
   { id: 'custom', name: 'Tùy chỉnh', baseUrl: '', model: '', sttModel: '' }
 ];
 
+// Public keyless service, used until the learner adds their own AI. About one reply per 45 s per network.
+export const FREE_AI = { baseUrl: 'https://text.pollinations.ai/openai', model: 'openai-fast' };
+
 export function normalizeBaseUrl(url) {
   return String(url || '')
     .trim()

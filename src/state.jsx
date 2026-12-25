@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
 import { usePersistentState } from './lib/usePersistentState';
-import { chatCompletion, parseAiJson, PRESETS } from './lib/aiClient';
+import { chatCompletion, parseAiJson, PRESETS, FREE_AI } from './lib/aiClient';
 import { buildDict, newCharsIn, vocabUpTo } from './lib/vocab';
 import { addWord } from './lib/srs';
 
@@ -22,6 +22,7 @@ export const DEFAULT_SETTINGS = {
   longListen: false,
   silenceSec: 4,
   autoTopicPack: true,
+  freeAi: true,
   autoHomework: true
 };
 
@@ -138,7 +139,16 @@ export function AppProvider({ children, ai, words: wordsOverride }) {
     return { json: parseAiJson(raw), raw };
   }, [callAi]);
 
+  // No own AI yet: chat through the public service instead.
+  const freeAi = !aiReady && settings.freeAi !== false;
+  const askFreeJson = useCallback(async (messages) => {
+    const raw = await chatCompletion({ ...FREE_AI, messages });
+    return { json: parseAiJson(raw), raw };
+  }, []);
+
   const value = {
+    freeAi,
+    askFreeJson,
     settings,
     setSettings,
     level,

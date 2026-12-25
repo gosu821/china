@@ -59,6 +59,9 @@ const cleanList = (list, keys) =>
     .filter((x) => x && str(x[keys[0]]))
     .map((x) => Object.fromEntries(keys.map((k) => [k, str(x[k])])));
 
+// Small models sometimes echo the Chinese back as the "meaning": mostly Han characters is not Vietnamese.
+const vietnamese = (s) => ((s.match(/\p{Script=Han}/gu)?.length || 0) > s.length / 2 ? '' : s);
+
 export function normalizeChatReply(json, rawText = '') {
   if (!json || typeof json !== 'object') {
     return { topic: '', userVi: '', reply: { hanzi: str(rawText).trim(), vi: '' }, correction: null, newWords: [], suggestions: [] };
@@ -66,8 +69,8 @@ export function normalizeChatReply(json, rawText = '') {
   const r = json.reply && typeof json.reply === 'object' ? json.reply : json;
   const c = json.correction;
   return {
-    topic: str(json.topic),
-    userVi: str(json.userVi),
+    topic: vietnamese(str(json.topic)),
+    userVi: vietnamese(str(json.userVi)),
     reply: { hanzi: str(r.hanzi), vi: str(r.vi) },
     correction: c && str(c.hanzi) ? { hanzi: str(c.hanzi), vi: str(c.vi), note: str(c.note) } : null,
     newWords: cleanList(json.newWords, ['word', 'pinyin', 'vi']),
@@ -111,7 +114,7 @@ export function normalizeTopicWords(json, exclude = []) {
   if (!json || typeof json !== 'object') return { topic: '', words: [] };
   const skip = new Set(exclude);
   return {
-    topic: str(json.topic),
+    topic: vietnamese(str(json.topic)),
     words: cleanList(json.words, ['word', 'pinyin', 'vi', 'example', 'exampleVi']).filter((w) => !skip.has(w.word))
   };
 }
