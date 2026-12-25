@@ -44,7 +44,7 @@ function StrokeBox({ char, mode }) {
         className="w-[180px] h-[180px] bg-[linear-gradient(#f1f5f9_1px,transparent_1px),linear-gradient(90deg,#f1f5f9_1px,transparent_1px)] bg-[size:90px_90px] border border-slate-200 rounded-xl flex items-center justify-center text-xs text-slate-400"
       />
       {mode !== 'quiz' && (
-        <button type="button" onClick={() => writerRef.current?.animateCharacter()} className="text-[11px] text-red-700 flex items-center gap-1">
+        <button type="button" onClick={() => writerRef.current?.animateCharacter()} className="text-[11px] text-brand-700 flex items-center gap-1">
           <Play className="w-3 h-3" /> Xem lại nét
         </button>
       )}
@@ -113,10 +113,10 @@ export default function WordCard() {
             <div className="text-4xl font-semibold text-slate-900" style={{ fontFamily: '"Noto Sans SC",sans-serif' }}>
               {text}
             </div>
-            <div className="text-red-600 text-sm">{py}</div>
+            <div className="text-brand-600 text-sm">{py}</div>
           </div>
           <div className="flex gap-1">
-            <button type="button" aria-label="Nghe" onClick={() => speak(text, { rate: settings.rate })} className="p-2 rounded-xl bg-red-50 text-red-600">
+            <button type="button" aria-label="Nghe" onClick={() => speak(text, { rate: settings.rate })} className="p-2 rounded-xl bg-brand-50 text-brand-600">
               <Volume2 className="w-5 h-5" />
             </button>
             <button type="button" aria-label="Đóng" onClick={() => openWord(null)} className="p-2 rounded-xl bg-slate-100 text-slate-600">
@@ -137,8 +137,8 @@ export default function WordCard() {
             )}
           </div>
         )}
-        {aiInfo?.tip && <p className="text-xs bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 text-amber-900">💡 {aiInfo.tip}</p>}
-        {err && <p className="text-xs text-red-600">{err}</p>}
+        {aiInfo?.tip && <p className="text-xs bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 text-amber-900">Mẹo: {aiInfo.tip}</p>}
+        {err && <p className="text-xs text-brand-600">{err}</p>}
         {example && (
           <div className="bg-slate-50 rounded-xl p-2 text-sm">
             <PinyinText text={example} />
@@ -155,17 +155,17 @@ export default function WordCard() {
                     key={i}
                     type="button"
                     onClick={() => setActiveChar(i)}
-                    className={`w-9 h-9 rounded-lg text-lg ${i === activeChar ? 'bg-red-600 text-white' : 'bg-slate-100'}`}
+                    className={`w-9 h-9 rounded-lg text-lg ${i === activeChar ? 'bg-brand-600 text-white' : 'bg-slate-100'}`}
                   >
                     {c}
                   </button>
                 ))}
               </div>
               <div className="flex gap-1 text-xs">
-                <button type="button" onClick={() => setMode('animate')} className={`px-2 py-1 rounded-lg ${mode === 'animate' ? 'bg-slate-800 text-white' : 'bg-slate-100'}`}>
+                <button type="button" onClick={() => setMode('animate')} className={`px-2 py-1 rounded-lg ${mode === 'animate' ? 'bg-brand-800 text-white' : 'bg-slate-100'}`}>
                   Xem nét
                 </button>
-                <button type="button" onClick={() => setMode('quiz')} className={`px-2 py-1 rounded-lg flex items-center gap-1 ${mode === 'quiz' ? 'bg-slate-800 text-white' : 'bg-slate-100'}`}>
+                <button type="button" onClick={() => setMode('quiz')} className={`px-2 py-1 rounded-lg flex items-center gap-1 ${mode === 'quiz' ? 'bg-brand-800 text-white' : 'bg-slate-100'}`}>
                   <PenLine className="w-3 h-3" /> Tập viết
                 </button>
               </div>
@@ -185,7 +185,7 @@ export default function WordCard() {
           disabled={saved}
           onClick={() => saveWord({ hanzi: text, pinyin: py, meaning, example, exampleVi })}
           className={`w-full py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 ${
-            saved ? 'bg-emerald-50 text-emerald-700' : 'bg-red-600 text-white'
+            saved ? 'bg-emerald-50 text-emerald-700' : 'bg-brand-600 text-white'
           }`}
         >
           {saved ? <Check className="w-4 h-4" /> : <BookmarkPlus className="w-4 h-4" />} {saved ? 'Đã lưu trong sổ' : 'Lưu vào sổ'}

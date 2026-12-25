@@ -6,7 +6,7 @@ App PWA học tiếng Trung **qua nói chuyện**. Học chữ ngay lúc nói. D
 
 **Tab Nói (màn chính)**
 - Nói hoặc gõ tiếng Trung, AI đáp lại như người thật. Câu trả lời có pinyin trên chữ và nghĩa tiếng Việt.
-- **Nói Việt (chưa biết nói):** bạn nói tiếng Việt, AI dạy câu đó bằng tiếng Trung. Bạn đọc lại, đạt từ 60 điểm thì câu tự gửi vào cuộc chat.
+- **Nói Việt (chưa biết nói):** bạn nói tiếng Việt, AI dạy câu đó bằng tiếng Trung. Bạn đọc lại, thấy ổn thì bấm gửi vào cuộc chat.
 - Chấm phát âm từng chữ. Xanh là đúng, vàng là sai thanh, đỏ là sai chữ hoặc thiếu chữ.
 - AI sửa câu bạn nói sai, đưa câu đúng để bạn nghe và đọc lại.
 - **Bộ từ theo chủ đề:** AI đoán chủ đề đang nói (Ăn uống, Đi chợ...) rồi tự mở khoảng 12 từ mới liên quan. Có thể lưu tất cả, hoặc bấm 🔄 để lấy thêm.
@@ -25,6 +25,10 @@ App PWA học tiếng Trung **qua nói chuyện**. Học chữ ngay lúc nói. D
 **Từ mới mỗi ngày và Bảng phiên âm** (trong tab Từ vựng): mỗi ngày 5 từ mới theo cấp đang chọn (HSK 1–4 lấy từ giáo trình; HSK 5–9 và Tự do do AI chọn). Bảng phiên âm xếp theo âm đầu, chạm một âm để nghe, xem từ và đọc lại.
 
 **Cấp độ:** HSK 1–9 hoặc **Tự do** (nói như với người bản xứ). Giáo trình có sẵn HSK 1–4 (1.831 từ). Từ cấp 5 trở lên, AI lo phần từ vựng.
+
+## Kiểm tra câu trước khi gửi
+
+Nói xong, câu chưa gửi ngay. App hiện lại câu kèm pinyin để bạn kiểm tra: sửa trong ô, nói lại, bỏ, hoặc bấm gửi.
 
 ## Cài AI (⚙)
 

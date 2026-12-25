@@ -5,6 +5,7 @@ import { useMic } from './useMic';
 import { compareSpoken } from '../lib/scoring';
 import { speak } from '../lib/speech';
 import Sentence from './Sentence';
+import PinyinText from './PinyinText';
 
 /**
  * Show a Chinese target sentence, let the learner listen and read it aloud,
@@ -42,7 +43,7 @@ export default function SayIt({ target, onScored, size = 'text-2xl', compact = f
         <button
           type="button"
           onClick={() => speak(target, { rate: settings.rate })}
-          className="flex-1 py-2 rounded-xl bg-red-50 text-red-700 text-xs font-semibold flex items-center justify-center gap-1"
+          className="flex-1 py-2 rounded-xl bg-brand-50 text-brand-700 text-xs font-semibold flex items-center justify-center gap-1"
         >
           <Volume2 className="w-4 h-4" /> Nghe mẫu
         </button>
@@ -51,17 +52,19 @@ export default function SayIt({ target, onScored, size = 'text-2xl', compact = f
           type="button"
           onClick={() => mic.toggle('zh-CN')}
           className={`flex-1 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 ${
-            mic.listening ? 'bg-red-600 text-white animate-pulse' : 'bg-slate-800 text-white'
+            mic.listening ? 'bg-red-600 text-white animate-pulse' : 'bg-brand-800 text-white'
           }`}
         >
           <Mic className="w-4 h-4" /> {mic.listening ? 'Đang nghe... (chạm để dừng)' : hideTarget ? 'Nói câu trả lời' : 'Đọc lại để chấm'}
         </button>
       </div>
-      {mic.partial && <p className="text-xs text-slate-500">🎧 {mic.partial}</p>}
+      {mic.partial && <p className="text-xs text-slate-500">Đang nghe: {mic.partial}</p>}
       {mic.error && <p className="text-xs text-red-600">{mic.error}</p>}
       {result && (
         <div className="flex items-center justify-between text-xs bg-slate-50 rounded-lg px-2 py-1.5 border border-slate-200">
-          <span className="text-slate-600 truncate">Bạn nói: {heard || '(không nghe rõ)'}</span>
+          <span className="flex-1 min-w-0 flex items-end gap-1 text-slate-600">
+            Bạn nói: {heard ? <PinyinText text={heard} className="text-base text-slate-900" pyClass="text-brand-600" /> : '(không nghe rõ)'}
+          </span>
           <b className={result.score >= 80 ? 'text-emerald-700' : result.score >= 60 ? 'text-amber-600' : 'text-red-600'}>
             {result.score} điểm
           </b>

@@ -57,7 +57,7 @@ export default function DailyWords() {
             (useAi ? 'AI đang chọn từ mới...' : level !== 'free' && level > 4 ? `${levelLabel(level)} cần AI chọn từ. Bấm ⚙ để cài AI.` : 'Bạn đã học hết từ của cấp này.')}
         </p>
         {error && (
-          <button type="button" onClick={() => setRetry((n) => n + 1)} className="text-red-700 underline">
+          <button type="button" onClick={() => setRetry((n) => n + 1)} className="text-brand-700 underline">
             Thử lại
           </button>
         )}
@@ -76,10 +76,10 @@ export default function DailyWords() {
               {w.word}
             </button>
             <span className="flex-1 text-sm">
-              <span className="block text-red-600">{w.pinyin}</span>
+              <span className="block text-brand-600">{w.pinyin}</span>
               <span className="block text-slate-700">{w.vi}</span>
             </span>
-            <button type="button" aria-label={`Nghe ${w.word}`} onClick={() => speak(w.word, { rate: settings.rate })} className="p-2 text-red-600">
+            <button type="button" aria-label={`Nghe ${w.word}`} onClick={() => speak(w.word, { rate: settings.rate })} className="p-2 text-brand-600">
               <Volume2 className="w-4 h-4" />
             </button>
           </div>

@@ -56,7 +56,7 @@ export default function Sentence({ text, dict, newChars = [], pinyinMode = 'all'
                   <span data-status={status || undefined} className={status ? STATUS_CLASS[status] : ''}>
                     {c}
                   </span>
-                  <rt className="text-[0.5em] text-red-600 font-normal select-none">{showPy ? py : ''}</rt>
+                  <rt className="text-[0.5em] text-brand-600 font-normal select-none">{showPy ? py : ''}</rt>
                 </ruby>
               );
             })}

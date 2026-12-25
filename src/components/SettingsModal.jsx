@@ -14,7 +14,7 @@ const Field = ({ label, id, children, hint }) => (
   </div>
 );
 
-const inputCls = 'w-full h-10 px-3 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:border-red-500';
+const inputCls = 'w-full h-10 px-3 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:border-brand-500';
 
 export default function SettingsModal() {
   const { settings, setSettings, setShowSettings, aiMemory, setAiMemory } = useApp();
@@ -85,7 +85,7 @@ export default function SettingsModal() {
         className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 space-y-3 max-h-[92dvh] overflow-y-auto"
       >
         <div className="flex items-center justify-between">
-          <h2 className="font-bold text-slate-900">⚙ Cài đặt AI & giọng nói</h2>
+          <h2 className="font-bold text-slate-900">Cài đặt AI & giọng nói</h2>
           <button type="button" aria-label="Đóng" onClick={() => setShowSettings(false)} className="p-1.5 rounded-lg bg-slate-100">
             <X className="w-4 h-4" />
           </button>
@@ -123,7 +123,7 @@ export default function SettingsModal() {
           <button type="button" onClick={loadModels} disabled={busy} className="flex-1 py-2 rounded-xl bg-slate-100 text-xs font-semibold">
             Tải danh sách model
           </button>
-          <button type="button" onClick={test} disabled={busy} className="flex-1 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1">
+          <button type="button" onClick={test} disabled={busy} className="flex-1 py-2 rounded-xl bg-brand-800 text-white text-xs font-semibold flex items-center justify-center gap-1">
             {busy && <RefreshCw className="w-3 h-3 animate-spin" />} Kiểm tra kết nối
           </button>
         </div>
@@ -134,7 +134,7 @@ export default function SettingsModal() {
         )}
 
         <hr />
-        <h3 className="text-xs font-bold text-slate-800">🎤 Nhận giọng nói</h3>
+        <h3 className="text-xs font-bold text-slate-800">Nhận giọng nói</h3>
         <Field label="Cách nhận giọng" id="sttPrefer" hint="Safari/iPhone không có nhận giọng sẵn: chọn Whisper và nhập model bên dưới.">
           <select id="sttPrefer" className={inputCls} value={d.sttPrefer} onChange={(e) => set('sttPrefer', e.target.value)}>
             <option value="auto">Tự động (trình duyệt, thiếu thì dùng Whisper)</option>
@@ -152,7 +152,7 @@ export default function SettingsModal() {
         </Field>
 
         <hr />
-        <h3 className="text-xs font-bold text-slate-800">📖 Hiển thị & học</h3>
+        <h3 className="text-xs font-bold text-slate-800">Hiển thị & học</h3>
         <Field label="Pinyin" id="pinyinMode">
           <select id="pinyinMode" className={inputCls} value={d.pinyinMode} onChange={(e) => set('pinyinMode', e.target.value)}>
             <option value="all">Hiện trên mọi chữ</option>
@@ -161,7 +161,7 @@ export default function SettingsModal() {
           </select>
         </Field>
         <label className="flex items-center gap-2 text-sm text-slate-700">
-          <input type="checkbox" checked={!!d.longListen} onChange={(e) => set('longListen', e.target.checked)} className="w-4 h-4 accent-red-600" /> 🎙 Nghe lâu hơn (không ngắt khi bạn ngừng giữa câu)
+          <input type="checkbox" checked={!!d.longListen} onChange={(e) => set('longListen', e.target.checked)} className="w-4 h-4 accent-brand-600" /> Nghe lâu hơn (không ngắt khi bạn ngừng giữa câu)
         </label>
         {d.longListen && (
           <Field label={`Chờ im lặng: ${d.silenceSec} giây rồi mới dừng`} id="silenceSec" hint="Bấm lại nút mic để dừng ngay. Với Whisper, mic luôn ghi đến khi bạn bấm dừng.">
@@ -178,7 +178,7 @@ export default function SettingsModal() {
           ['autoHomework', 'Tự giao bài tập về nhà khi online']
         ].map(([k, label]) => (
           <label key={k} className="flex items-center gap-2 text-sm text-slate-700">
-            <input type="checkbox" checked={!!d[k]} onChange={(e) => set(k, e.target.checked)} className="w-4 h-4 accent-red-600" /> {label}
+            <input type="checkbox" checked={!!d[k]} onChange={(e) => set(k, e.target.checked)} className="w-4 h-4 accent-brand-600" /> {label}
           </label>
         ))}
 
@@ -190,7 +190,7 @@ export default function SettingsModal() {
         <hr />
         <BackupSection />
 
-        <button type="button" onClick={save} className="w-full py-2.5 rounded-xl bg-red-600 text-white font-bold">
+        <button type="button" onClick={save} className="w-full py-2.5 rounded-xl bg-brand-600 text-white font-bold">
           Lưu
         </button>
       </div>

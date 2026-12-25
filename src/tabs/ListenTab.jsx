@@ -48,16 +48,16 @@ export default function ListenTab() {
           </span>
         </div>
         <div className="flex gap-2 justify-center">
-          <button type="button" onClick={() => speak(sentence, { rate: settings.rate })} className="w-16 h-16 rounded-full bg-red-600 text-white flex items-center justify-center" aria-label="Phát câu">
+          <button type="button" onClick={() => speak(sentence, { rate: settings.rate })} className="w-16 h-16 rounded-full bg-brand-600 text-white flex items-center justify-center" aria-label="Phát câu">
             <Volume2 className="w-7 h-7" />
           </button>
-          <button type="button" onClick={() => speak(sentence, { rate: 0.6 })} className="w-12 h-12 self-end rounded-full bg-red-50 text-red-600 flex items-center justify-center" aria-label="Phát chậm">
+          <button type="button" onClick={() => speak(sentence, { rate: 0.6 })} className="w-12 h-12 self-end rounded-full bg-brand-50 text-brand-600 flex items-center justify-center" aria-label="Phát chậm">
             <Turtle className="w-5 h-5" />
           </button>
         </div>
         <div className="space-y-1.5">
           {q.options.map((o, i) => {
-            const state = picked == null ? '' : o.correct ? 'bg-emerald-50 border-emerald-400' : i === picked ? 'bg-red-50 border-red-400' : 'opacity-60';
+            const state = picked == null ? '' : o.correct ? 'bg-emerald-50 border-emerald-400' : i === picked ? 'bg-brand-50 border-brand-400' : 'opacity-60';
             return (
               <button
                 key={i}
@@ -74,11 +74,11 @@ export default function ListenTab() {
         </div>
         {picked != null && (
           <div className="space-y-2 border-t border-slate-100 pt-3">
-            <p className={`text-sm font-bold ${q.options[picked].correct ? 'text-emerald-700' : 'text-red-600'}`}>
+            <p className={`text-sm font-bold ${q.options[picked].correct ? 'text-emerald-700' : 'text-brand-600'}`}>
               {q.options[picked].correct ? '✓ Đúng rồi!' : '✗ Chưa đúng.'} Giờ nói theo câu này:
             </p>
             <SayIt target={sentence} size="text-xl" />
-            <button type="button" onClick={next} className="w-full py-2 rounded-xl bg-red-600 text-white text-sm font-semibold">
+            <button type="button" onClick={next} className="w-full py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold">
               Câu tiếp →
             </button>
           </div>

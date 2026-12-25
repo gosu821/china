@@ -31,7 +31,7 @@ export default function NotebookTab() {
           <p className="text-xs text-slate-500">Tổng {notebook.length} từ trong sổ</p>
         </div>
         {!reviewing && due.length > 0 && (
-          <button type="button" onClick={() => setReviewing(true)} className="px-4 py-2 rounded-xl bg-red-600 text-white text-sm font-bold">
+          <button type="button" onClick={() => setReviewing(true)} className="px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-bold">
             Bắt đầu ôn
           </button>
         )}
@@ -50,12 +50,12 @@ export default function NotebookTab() {
           <SayIt target={current.hanzi} size="text-4xl" />
           {current.example && <PinyinText text={current.example} className="text-sm text-slate-600" />}
           {!revealed ? (
-            <button type="button" onClick={() => setRevealed(true)} className="w-full py-2 rounded-xl bg-slate-800 text-white text-sm">
+            <button type="button" onClick={() => setRevealed(true)} className="w-full py-2 rounded-xl bg-brand-800 text-white text-sm">
               Xem nghĩa
             </button>
           ) : (
             <>
-              <p className="text-red-600 text-sm">{current.pinyin}</p>
+              <p className="text-brand-600 text-sm">{current.pinyin}</p>
               <p className="text-lg text-slate-900">{current.meaning}</p>
               {current.exampleVi && <p className="text-xs text-slate-500">{current.exampleVi}</p>}
               <div className="grid grid-cols-2 gap-2">
@@ -75,11 +75,11 @@ export default function NotebookTab() {
         <>
           {topics.length > 0 && (
             <div className="flex flex-wrap gap-1">
-              <button type="button" onClick={() => setFilter('')} className={`text-[11px] px-2 py-1 rounded-lg ${!filter ? 'bg-slate-800 text-white' : 'bg-white border'}`}>
+              <button type="button" onClick={() => setFilter('')} className={`text-[11px] px-2 py-1 rounded-lg ${!filter ? 'bg-brand-800 text-white' : 'bg-white border'}`}>
                 Tất cả
               </button>
               {topics.map((t) => (
-                <button key={t} type="button" onClick={() => setFilter(t)} className={`text-[11px] px-2 py-1 rounded-lg ${filter === t ? 'bg-slate-800 text-white' : 'bg-white border'}`}>
+                <button key={t} type="button" onClick={() => setFilter(t)} className={`text-[11px] px-2 py-1 rounded-lg ${filter === t ? 'bg-brand-800 text-white' : 'bg-white border'}`}>
                   {t}
                 </button>
               ))}
@@ -97,11 +97,11 @@ export default function NotebookTab() {
                   <span className="text-lg" style={{ fontFamily: '"Noto Sans SC",sans-serif' }}>
                     {n.hanzi}
                   </span>{' '}
-                  <span className="text-xs text-red-600">{n.pinyin}</span>
+                  <span className="text-xs text-brand-600">{n.pinyin}</span>
                   <span className="block text-xs text-slate-500 truncate">{n.meaning}</span>
                 </button>
                 <span className="text-[10px] text-slate-400">ô {n.box}</span>
-                <button type="button" aria-label={`Nghe ${n.hanzi}`} onClick={() => speak(n.hanzi, { rate: settings.rate })} className="p-1 text-red-600">
+                <button type="button" aria-label={`Nghe ${n.hanzi}`} onClick={() => speak(n.hanzi, { rate: settings.rate })} className="p-1 text-brand-600">
                   <Volume2 className="w-4 h-4" />
                 </button>
                 <button type="button" aria-label={`Xoá ${n.hanzi}`} onClick={() => deleteWord(n.hanzi)} className="p-1 text-slate-400">

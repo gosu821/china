@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, within, act } from '@testing-library/react';
 import App from './App';
 
@@ -402,5 +402,68 @@ describe('Long listen option', () => {
     const saved = JSON.parse(localStorage.getItem('hnn:settings'));
     expect(saved.longListen).toBe(true);
     expect(saved.silenceSec).toBe(8);
+  });
+});
+
+describe('Check what you said before sending', () => {
+  let rec;
+  beforeEach(() => {
+    window.SpeechRecognition = class {
+      start() {
+        rec = this;
+      }
+      stop() {
+        this.onend?.();
+      }
+    };
+  });
+  afterEach(() => delete window.SpeechRecognition);
+
+  const speakInto = (button, text) => {
+    fireEvent.click(screen.getByRole('button', { name: button }));
+    act(() => {
+      rec.onresult({ results: [[{ transcript: text }]] });
+      rec.onend();
+    });
+  };
+
+  it('does not send what the mic heard; shows it with pinyin until the learner sends', async () => {
+    const ai = fakeAi();
+    render(<App ai={ai} words={words} />);
+    speakInto('Bấm để nói', '我吃饭');
+    expect(ai).not.toHaveBeenCalled();
+    const box = screen.getByTestId('heard');
+    expect(within(box).getByText('wǒ')).toBeInTheDocument();
+    expect(within(box).getByText('fàn')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Gửi' }));
+    await screen.findByText('Bạn ăn gì rồi?');
+    expect(screen.queryByTestId('heard')).not.toBeInTheDocument();
+  });
+
+  it('lets the learner throw the sentence away', () => {
+    render(<App ai={fakeAi()} words={words} />);
+    speakInto('Bấm để nói', '我吃饭');
+    fireEvent.click(screen.getByRole('button', { name: 'Bỏ câu này' }));
+    expect(screen.queryByTestId('heard')).not.toBeInTheDocument();
+  });
+
+  it('waits for Gửi in Vietnamese mode too', () => {
+    const ai = fakeAi();
+    render(<App ai={ai} words={words} />);
+    fireEvent.click(screen.getByRole('button', { name: /Nói Việt/ }));
+    speakInto('Bấm để nói', 'Tôi muốn uống trà');
+    expect(ai).not.toHaveBeenCalled();
+    expect(screen.getByPlaceholderText(/tiếng Việt/)).toHaveValue('Tôi muốn uống trà');
+  });
+
+  it('shows pinyin of what was heard when reading a taught sentence, and does not auto-send', async () => {
+    render(<App ai={fakeAi()} words={words} />);
+    fireEvent.click(screen.getByRole('button', { name: /Nói Việt/ }));
+    sendText('Tôi muốn uống trà sữa');
+    const card = await screen.findByTestId('teach-card');
+    speakInto(/Đọc lại để chấm/, '我');
+    expect(within(card).getAllByText('wǒ').length).toBeGreaterThan(0);
+    expect(within(card).getByRole('button', { name: /Gửi câu này/ })).toBeInTheDocument();
+    expect(within(card).queryByText(/tự gửi/)).not.toBeInTheDocument();
   });
 });
