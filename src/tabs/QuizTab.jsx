@@ -51,7 +51,7 @@ export default function QuizTab() {
           </button>
         </span>
       </div>
-      <div className="bg-white rounded-2xl p-4 border-2 border-brand-200 shadow-sm space-y-3">
+      <div className="bg-card rounded-2xl p-4 border-2 border-brand-200 shadow-sm space-y-3">
         <PinyinText text={it.q.replace(/_{2,}/, picked ? `【${picked}】` : '（ ？ ）')} className="text-xl leading-relaxed" />
         <div className="grid grid-cols-2 gap-2">
           {it.options.map((o) => {

@@ -48,7 +48,7 @@ export default function InstallButton() {
         <Download className="w-3.5 h-3.5" /> Cài app
       </button>
       {iosHint && (
-        <div className="absolute right-2 top-full mt-1 w-60 bg-white text-slate-800 text-xs rounded-xl shadow-lg p-3 z-40">
+        <div className="absolute right-2 top-full mt-1 w-60 bg-card text-slate-800 text-xs rounded-xl shadow-lg p-3 z-40">
           Trên iPhone: bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên) ở Safari, rồi chọn <b>Thêm vào MH chính</b>. App sẽ chạy như ứng dụng thật, dùng được offline.
         </div>
       )}

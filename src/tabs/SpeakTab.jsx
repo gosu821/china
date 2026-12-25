@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { Mic, Send, Volume2, RefreshCw, Languages, BookmarkPlus, Check, X, Trash2, Tag, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
+import { Send, Volume2, VolumeX, RefreshCw, Languages, BookmarkPlus, Check, X, Trash2, Tag, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
 import { useApp, NO_AI_ERROR } from '../state';
 import { usePersistentState } from '../lib/usePersistentState';
 import { useMic } from '../components/useMic';
 import { buildChatMessages, buildTeachMessages, buildTopicWordsMessages, normalizeChatReply, normalizeTeachReply, normalizeTopicWords } from '../lib/prompt';
 import { speak } from '../lib/speech';
 import { go } from '../lib/route';
+import { TOPICS } from '../lib/talk';
+import { Face, MicButton, Wave } from '../components/ui';
 import Sentence from '../components/Sentence';
 import SayIt from '../components/SayIt';
 import PinyinText from '../components/PinyinText';
@@ -42,8 +44,6 @@ const GREETING = {
   ]
 };
 
-const TOPICS = ['Chào hỏi', 'Gia đình', 'Ăn uống', 'Đi chợ, mua sắm', 'Hỏi đường', 'Công việc', 'Du lịch', 'Sở thích', 'Đi khám bệnh', 'Thuê nhà'];
-
 function TopicPack({ topic, pack, loading, error, onReload }) {
   const { dict, newChars, settings, openWord, saveWords, notebook } = useApp();
   const [open, setOpen] = useState(false);
@@ -58,7 +58,7 @@ function TopicPack({ topic, pack, loading, error, onReload }) {
           {open ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
         </button>
         <div className="flex gap-1">
-          <button type="button" onClick={onReload} aria-label="Thêm từ khác" className="p-1 rounded-lg bg-white text-amber-700">
+          <button type="button" onClick={onReload} aria-label="Thêm từ khác" className="p-1 rounded-lg bg-card text-amber-700">
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           </button>
           {words.length > 0 && (
@@ -77,7 +77,7 @@ function TopicPack({ topic, pack, loading, error, onReload }) {
               key={w.word}
               type="button"
               onClick={() => openWord({ text: w.word, entry: { hanzi: w.word, pinyin: w.pinyin, meaning: w.vi, example: w.example ? { hanzi: w.example, vi: w.exampleVi } : undefined } })}
-              className={`shrink-0 bg-white rounded-lg px-2 py-0.5 text-left border ${savedSet.has(w.word) ? 'border-emerald-300' : 'border-amber-200'}`}
+              className={`shrink-0 bg-card rounded-lg px-2 py-0.5 text-left border ${savedSet.has(w.word) ? 'border-emerald-300' : 'border-amber-200'}`}
             >
               <span className="text-[10px] text-brand-600 block leading-tight">{w.pinyin}</span>
               <span className="text-sm" style={{ fontFamily: '"Noto Sans SC",sans-serif' }}>{w.word}</span>{' '}
@@ -89,7 +89,7 @@ function TopicPack({ topic, pack, loading, error, onReload }) {
       {open && words.length > 0 && (
         <div className="grid grid-cols-1 gap-1.5 max-h-60 overflow-y-auto pr-1">
           {words.map((w) => (
-            <div key={w.word} className="bg-white rounded-xl px-2.5 py-1.5 flex items-start gap-2">
+            <div key={w.word} className="bg-card rounded-xl px-2.5 py-1.5 flex items-start gap-2">
               <div className="flex-1 min-w-0">
                 <div className="flex items-baseline gap-2">
                   <Sentence text={w.word} dict={dict} newChars={newChars(w.word)} pinyinMode="all" onTap={openWord} size="text-lg" />
@@ -142,14 +142,14 @@ function TeachCard({ teach, onSend, onClose }) {
               key={w.word}
               type="button"
               onClick={() => openWord({ text: w.word, entry: { hanzi: w.word, pinyin: w.pinyin, meaning: w.vi } })}
-              className="text-[11px] bg-white border border-sky-200 rounded-lg px-2 py-0.5"
+              className="text-[11px] bg-card border border-sky-200 rounded-lg px-2 py-0.5"
             >
               <b style={{ fontFamily: '"Noto Sans SC",sans-serif' }}>{w.word}</b> {w.pinyin} · {w.vi}
             </button>
           ))}
         </div>
       )}
-      {t.note && <p className="text-[11px] bg-white rounded-lg px-2 py-1 text-slate-700">Mẹo: {t.note}</p>}
+      {t.note && <p className="text-[11px] bg-card rounded-lg px-2 py-1 text-slate-700">Mẹo: {t.note}</p>}
       <p className="text-[11px] text-sky-800">Đọc lại để kiểm tra, thấy ổn thì bấm gửi.</p>
       <button type="button" onClick={() => onSend(t.hanzi)} className="w-full py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">
         Gửi câu này
@@ -168,7 +168,7 @@ function Message({ m, isLast, onSuggestion }) {
   if (m.role === 'user') {
     const meaning = m.fromVi || m.vi;
     return (
-      <div data-testid="user-msg" className="ml-8 bg-brand-50 border border-brand-200 rounded-2xl rounded-br-md px-3 py-2">
+      <div data-testid="user-msg" className="ml-8 bg-speak-100 border-2 border-speak-400 rounded-3xl rounded-br-md px-4 py-2.5">
         <Sentence text={m.hanzi} dict={dict} newChars={newChars(m.hanzi)} pinyinMode={settings.pinyinMode} onTap={openWord} size="text-lg" />
         {meaning &&
           (settings.showVi || showVi ? (
@@ -191,7 +191,7 @@ function Message({ m, isLast, onSuggestion }) {
           {m.correction.note && <p className="text-[11px] text-amber-900">{m.correction.note}</p>}
         </div>
       )}
-      <div className="bg-white border-2 border-brand-200 rounded-2xl rounded-bl-md px-3 py-2 shadow-sm">
+      <div className="bg-card border-2 border-brand-200 rounded-3xl rounded-bl-md px-4 py-2.5">
         <div className="flex items-start gap-2">
           <div className="flex-1 min-w-0">
             <Sentence text={m.hanzi} dict={dict} newChars={newChars(m.hanzi)} pinyinMode={settings.pinyinMode} onTap={openWord} />
@@ -224,7 +224,7 @@ function Message({ m, isLast, onSuggestion }) {
   );
 }
 
-export default function SpeakTab() {
+export default function SpeakTab({ homework = false }) {
   const app = useApp();
   const { settings, level, savedWords, knownSample, askJson, addEntries, topicPacks, setTopicPacks, setShowSettings, aiReady, freeAi, askFreeJson, aiMemory, setAiMemory, memoryAt, setMemoryAt } = app;
   const [messages, setMessages] = usePersistentState('chat', [GREETING]);
@@ -237,7 +237,7 @@ export default function SpeakTab() {
   const [manualTopic, setManualTopic] = usePersistentState('manualTopic', '');
   const [packState, setPackState] = useState({ loading: false, error: '' });
   const [showTopics, setShowTopics] = useState(false);
-  const [view, setView] = useState('chat'); // chat | homework
+  const [view, setView] = useState(homework ? 'homework' : 'chat'); // chat | homework
   const endRef = useRef(null);
   const msgsRef = useRef(messages);
   msgsRef.current = messages;
@@ -272,7 +272,15 @@ export default function SpeakTab() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view]);
 
+  // A role play picked on the list screen: open its new words here.
   useEffect(() => {
+    if (!homework && manualTopic && aiReady && settings.autoTopicPack) loadPack(manualTopic);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    // Keep the start of the talk in view until there is something to scroll to.
+    if (messages.length < 2 && !teach && !practice) return;
     endRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'end' });
   }, [messages, teach, loading, practice]);
 
@@ -418,13 +426,13 @@ export default function SpeakTab() {
   const lastAiIdx = messages.map((m) => m.role).lastIndexOf('ai');
 
   return (
-    <div className={`flex flex-col gap-2 ${view === 'chat' ? 'h-[calc(100dvh-10.25rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))]' : ''}`}>
-      <div className="grid grid-cols-2 gap-1 bg-brand-100 p-1 rounded-xl">
+    <div className="flex flex-col gap-3">
+      <div className="flex gap-1">
         {[
           ['chat', 'Nói chuyện'],
           ['homework', `Bài tập về nhà${hw ? ` (${progress(hw).done}/${progress(hw).total})` : ''}`]
         ].map(([id, label]) => (
-          <button key={id} type="button" onClick={() => setView(id)} className={`py-1.5 rounded-lg text-xs font-semibold ${view === id ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-600'}`}>
+          <button key={id} type="button" onClick={() => setView(id)} className={`pill ${view === id ? 'pill-on' : ''}`}>
             {label}
           </button>
         ))}
@@ -442,20 +450,29 @@ export default function SpeakTab() {
       ) : (
         <>
           <div className="flex items-center gap-2 text-xs">
-            <button type="button" onClick={() => setShowTopics((s) => !s)} className="flex items-center gap-1 px-2 py-1 rounded-lg bg-white border-2 border-brand-200 text-slate-700">
+            <button type="button" onClick={() => setShowTopics((s) => !s)} className="min-h-11 flex items-center gap-1 px-4 rounded-full bg-card border-2 border-brand-200 font-semibold text-slate-700">
               <Tag className="w-3.5 h-3.5" /> {manualTopic || topic || 'Chủ đề: tự do'}
             </button>
-            <button type="button" onClick={reset} className="ml-auto flex items-center gap-1 text-slate-500" aria-label="Cuộc trò chuyện mới">
-              <Trash2 className="w-3.5 h-3.5" /> Mới
+            <button
+              type="button"
+              aria-label="AI đọc to câu trả lời"
+              aria-pressed={settings.autoSpeak}
+              onClick={() => app.setSettings((p) => ({ ...p, autoSpeak: !settings.autoSpeak }))}
+              className={`ml-auto grid w-11 h-11 place-items-center rounded-2xl ${settings.autoSpeak ? 'bg-brand-100 text-brand-700' : 'text-slate-500'}`}
+            >
+              {settings.autoSpeak ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
+            </button>
+            <button type="button" onClick={reset} className="min-h-11 flex items-center gap-1 px-3 text-slate-500 font-semibold" aria-label="Cuộc trò chuyện mới">
+              <Trash2 className="w-4 h-4" /> Mới
             </button>
           </div>
           {showTopics && (
             <div className="flex flex-wrap gap-1">
-              <button type="button" onClick={() => pickTopic('')} className="text-[11px] px-2 py-1 rounded-lg bg-brand-800 text-white">
+              <button type="button" onClick={() => pickTopic('')} className="text-[11px] px-2 py-1 rounded-lg bg-brand-600 text-white">
                 Tự do (AI tự đoán)
               </button>
               {TOPICS.map((t) => (
-                <button key={t} type="button" onClick={() => pickTopic(t)} className={`text-[11px] px-2 py-1 rounded-lg border ${manualTopic === t ? 'clay-brand' : 'bg-white'}`}>
+                <button key={t} type="button" onClick={() => pickTopic(t)} className={`text-[11px] px-2 py-1 rounded-lg border ${manualTopic === t ? 'clay-brand' : 'bg-card'}`}>
                   {t}
                 </button>
               ))}
@@ -490,7 +507,7 @@ export default function SpeakTab() {
             </p>
           )}
 
-          <div data-testid="chat" className="flex-1 min-h-0 space-y-2.5 overflow-y-auto pr-1 pb-1">
+          <div data-testid="chat" className="space-y-3">
             {messages.map((m, i) => (
               <Message
                 key={i}
@@ -503,12 +520,15 @@ export default function SpeakTab() {
               />
             ))}
             {loading && (
-              <div className="inline-flex items-center gap-1.5 text-xs bg-slate-100 text-slate-600 rounded-xl px-3 py-2">
-                <RefreshCw className="w-3.5 h-3.5 animate-spin text-brand-600" /> 小语 đang trả lời...
+              <div className="inline-flex items-center gap-2 text-xs bg-card border-2 border-brand-200 text-slate-600 rounded-3xl rounded-bl-md px-4 py-3">
+                {[0, 1, 2].map((d) => (
+                  <span key={d} aria-hidden className="dot w-2.5 h-2.5 rounded-full bg-brand-600" style={{ animationDelay: `${d * 0.13}s` }} />
+                ))}
+                <span>小语 đang trả lời...</span>
               </div>
             )}
           {practice && (
-              <div className="bg-white border-2 border-brand-200 rounded-2xl p-3 space-y-1">
+              <div className="bg-card border-2 border-brand-200 rounded-2xl p-3 space-y-1">
                 <div className="flex justify-between text-[11px] text-slate-500">
                   <span>Nói thử câu gợi ý — {practice.vi}</span>
                   <button type="button" onClick={() => setPractice(null)} aria-label="Đóng gợi ý">
@@ -523,20 +543,20 @@ export default function SpeakTab() {
             )}
 
             {teach && <TeachCard teach={teach} onClose={() => setTeach(null)} onSend={(h) => { const v = teach.viText; setTeach(null); sendChinese(h, { fromVi: v }); }} />}
-            <div ref={endRef} />
+            <div ref={endRef} className="scroll-mb-96" />
           </div>
 
-          <div className="shrink-0 bg-brand-50 pt-1 space-y-1.5">
-            <div className="grid grid-cols-2 gap-1 bg-brand-100 p-1 rounded-xl">
-              <button type="button" onClick={() => setMode('zh')} className={`py-1.5 rounded-lg text-xs font-semibold ${mode === 'zh' ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-600'}`}>
+          <div data-testid="talk-dock" className="card sticky z-20 p-3 space-y-3" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 76px)' }}>
+            <div className="flex gap-1 justify-center">
+              <button type="button" onClick={() => setMode('zh')} className={`pill ${mode === 'zh' ? 'pill-on' : ''}`}>
                 Nói Trung
               </button>
-              <button type="button" onClick={() => setMode('vi')} className={`py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 ${mode === 'vi' ? 'bg-white text-sky-700 shadow-sm' : 'text-slate-600'}`}>
-                <Languages className="w-3.5 h-3.5" /> Nói Việt (chưa biết nói)
+              <button type="button" onClick={() => setMode('vi')} className={`pill flex items-center gap-1 ${mode === 'vi' ? 'pill-on' : ''}`}>
+                <Languages className="w-4 h-4" /> Nói Việt (chưa biết nói)
               </button>
             </div>
             {!mic.listening && input.trim() && (
-              <div data-testid="heard" className="bg-white border border-brand-200 rounded-2xl px-3 py-2 flex items-start gap-2 shadow-sm">
+              <div data-testid="heard" className="bg-card border border-brand-200 rounded-2xl px-3 py-2 flex items-start gap-2 shadow-sm">
                 <div className="flex-1 min-w-0 max-h-32 overflow-y-auto">
                   <p className="text-[11px] text-slate-500">Kiểm tra câu rồi bấm gửi. Sai thì sửa trong ô hoặc nói lại.</p>
                   {mode === 'zh' ? (
@@ -555,24 +575,24 @@ export default function SpeakTab() {
                 </button>
               </div>
             )}
+            <div className="flex items-center justify-center gap-4">
+              <Face state={mic.listening ? 'listen' : loading ? 'think' : 'idle'} />
+              <MicButton on={mic.listening} label={mic.listening ? 'Dừng nghe' : 'Bấm để nói'} onClick={() => mic.toggle(mode === 'vi' ? 'vi-VN' : 'zh-CN')} />
+              <span className="w-16">{mic.listening && <Wave />}</span>
+            </div>
+            <p role="status" className="text-center text-sm font-semibold text-slate-500">
+              {mic.listening ? 'Đang nghe bạn. Nói xong thì bấm.' : loading ? 'AI đang nghĩ...' : input.trim() ? 'Kiểm tra rồi bấm gửi' : 'Bấm rồi nói'}
+            </p>
             <form onSubmit={submit} className="flex items-center gap-2">
-              <button
-                type="button"
-                aria-label={mic.listening ? 'Dừng nghe' : 'Bấm để nói'}
-                onClick={() => mic.toggle(mode === 'vi' ? 'vi-VN' : 'zh-CN')}
-                className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${mic.listening ? 'bg-red-600 text-white animate-pulse' : mode === 'vi' ? 'bg-sky-600 text-white shadow' : 'clay-speak'}`}
-              >
-                <Mic className="w-5 h-5" />
-              </button>
               <input
                 value={mic.listening ? mic.partial : input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={mode === 'vi' ? 'Gõ hoặc nói tiếng Việt điều bạn muốn nói...' : 'Gõ hoặc nói tiếng Trung...'}
                 enterKeyHint="send"
-                className="min-w-0 flex-1 h-12 px-3 rounded-2xl border-2 border-brand-200 bg-white text-sm focus:outline-none focus:border-brand-500"
+                className="min-w-0 flex-1 h-12 px-4 rounded-2xl border-2 border-brand-200 bg-brand-50 text-base focus:outline-none focus:border-brand-500"
               />
-              <button type="submit" aria-label="Gửi" disabled={loading || !input.trim()} className="h-12 min-w-12 px-3 rounded-2xl bg-go-600 disabled:bg-slate-300 text-white flex items-center justify-center shadow">
-                <Send className="w-4 h-4" />
+              <button type="submit" aria-label="Gửi" disabled={loading || !input.trim()} className="clay-brand grid h-12 w-12 shrink-0 place-items-center rounded-2xl">
+                <Send className="w-5 h-5" />
               </button>
             </form>
             {mic.error && <p className="text-[11px] text-red-600">{mic.error}</p>}

@@ -70,7 +70,7 @@ export default function DailyWords() {
         {list.length} từ mới ngày {today.split('-').reverse().join('/')} · {levelLabel(level)}. Mai có từ khác.
       </p>
       {list.map((w) => (
-        <div key={w.word} className="bg-white rounded-2xl p-3 border-2 border-brand-200 space-y-2">
+        <div key={w.word} className="bg-card rounded-2xl p-3 border-2 border-brand-200 space-y-2">
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => openWord(w.word)} className="text-3xl">
               {w.word}

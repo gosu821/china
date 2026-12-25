@@ -125,7 +125,7 @@ export default function SettingsModal({ page = false }) {
           <button type="button" onClick={loadModels} disabled={busy} className="flex-1 py-2 rounded-xl bg-slate-100 text-xs font-semibold">
             Tải danh sách model
           </button>
-          <button type="button" onClick={test} disabled={busy} className="flex-1 py-2 rounded-xl bg-brand-800 text-white text-xs font-semibold flex items-center justify-center gap-1">
+          <button type="button" onClick={test} disabled={busy} className="flex-1 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold flex items-center justify-center gap-1">
             {busy && <RefreshCw className="w-3 h-3 animate-spin" />} Kiểm tra kết nối
           </button>
         </div>
@@ -206,12 +206,12 @@ export default function SettingsModal({ page = false }) {
   if (page) return <div className="card p-4 space-y-3">{body}</div>;
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center" onClick={() => setShowSettings(false)}>
+    <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center" onClick={() => setShowSettings(false)}>
       <div
         role="dialog"
         aria-label="Cài đặt"
         onClick={(e) => e.stopPropagation()}
-        className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 space-y-3 max-h-[92dvh] overflow-y-auto"
+        className="bg-card w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 space-y-3 max-h-[92dvh] overflow-y-auto"
       >
         <div className="flex items-center justify-between">
           <h2 className="font-bold text-slate-900">Cài đặt AI & giọng nói</h2>

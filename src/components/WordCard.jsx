@@ -100,13 +100,13 @@ export default function WordCard() {
   };
 
   return (
-    <div className="fixed inset-0 z-40 bg-slate-900/50 flex items-end sm:items-center justify-center" onClick={() => openWord(null)}>
+    <div className="fixed inset-0 z-40 bg-black/50 flex items-end sm:items-center justify-center" onClick={() => openWord(null)}>
       <div
         data-testid="word-card"
         role="dialog"
         aria-label={`Thẻ chữ ${text}`}
         onClick={(e) => e.stopPropagation()}
-        className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 space-y-3 max-h-[92dvh] overflow-y-auto"
+        className="bg-card w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 space-y-3 max-h-[92dvh] overflow-y-auto"
       >
         <div className="flex items-start justify-between">
           <div>
@@ -162,10 +162,10 @@ export default function WordCard() {
                 ))}
               </div>
               <div className="flex gap-1 text-xs">
-                <button type="button" onClick={() => setMode('animate')} className={`px-2 py-1 rounded-lg ${mode === 'animate' ? 'bg-brand-800 text-white' : 'bg-slate-100'}`}>
+                <button type="button" onClick={() => setMode('animate')} className={`px-2 py-1 rounded-lg ${mode === 'animate' ? 'bg-brand-600 text-white' : 'bg-slate-100'}`}>
                   Xem nét
                 </button>
-                <button type="button" onClick={() => setMode('quiz')} className={`px-2 py-1 rounded-lg flex items-center gap-1 ${mode === 'quiz' ? 'bg-brand-800 text-white' : 'bg-slate-100'}`}>
+                <button type="button" onClick={() => setMode('quiz')} className={`px-2 py-1 rounded-lg flex items-center gap-1 ${mode === 'quiz' ? 'bg-brand-600 text-white' : 'bg-slate-100'}`}>
                   <PenLine className="w-3 h-3" /> Tập viết
                 </button>
               </div>

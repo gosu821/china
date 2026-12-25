@@ -30,6 +30,8 @@ App PWA học tiếng Trung **qua nói chuyện**. Học chữ ngay lúc nói. D
 
 Bốn mục dưới đáy: **Hôm nay** (chuỗi ngày học, việc cần làm), **Bài học** (Sổ chữ, Từ vựng, Nghe, Đọc, Quiz), **Nói với AI**, **Cài đặt**.
 
+Màn **Nói với AI** mở ra danh sách kiểu nói (tự do, bài tập, đóng vai), rồi vào cuộc trò chuyện với nút mic to. Giao diện tự đổi sáng/tối theo máy.
+
 ## Trò chuyện không cần API
 
 Chưa nhập API vẫn nói chuyện được:

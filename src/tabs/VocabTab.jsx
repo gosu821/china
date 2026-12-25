@@ -41,7 +41,7 @@ function Cards() {
         <label htmlFor="lesson" className="text-xs font-semibold text-slate-600">
           Bài
         </label>
-        <select id="lesson" value={lesson} onChange={(e) => setLesson(Number(e.target.value))} className="flex-1 h-9 rounded-xl border-2 border-brand-200 bg-white text-sm px-2">
+        <select id="lesson" value={lesson} onChange={(e) => setLesson(Number(e.target.value))} className="flex-1 h-9 rounded-xl border-2 border-brand-200 bg-card text-sm px-2">
           <option value={0}>Tất cả bài HSK {lv} ({levelWords.length} từ)</option>
           {lessons.map((l) => (
             <option key={l} value={l}>
@@ -54,7 +54,7 @@ function Cards() {
         </label>
       </div>
 
-      <div data-testid="flashcard" className="bg-white rounded-2xl p-4 border-2 border-brand-200 shadow-sm space-y-3">
+      <div data-testid="flashcard" className="bg-card rounded-2xl p-4 border-2 border-brand-200 shadow-sm space-y-3">
         <div className="flex justify-between text-[11px] text-slate-400">
           <span>
             HSK {w.level} · Bài {w.lesson}
@@ -115,7 +115,7 @@ export default function VocabTab() {
             type="button"
             aria-pressed={view === id}
             onClick={() => setView(id)}
-            className={`py-1.5 rounded-lg text-xs font-bold ${view === id ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-500'}`}
+            className={`py-1.5 rounded-lg text-xs font-bold ${view === id ? 'bg-card text-brand-700 shadow-sm' : 'text-slate-500'}`}
           >
             {label}
           </button>
