@@ -29,11 +29,11 @@ function Shell() {
   const dueCount = useMemo(() => dueCards(notebook, Date.now()).length, [notebook]);
 
   return (
-    <div className="min-h-[100dvh] max-w-md mx-auto flex flex-col bg-slate-50">
-      <header className="sticky top-0 z-30 bg-gradient-to-r from-red-700 to-red-600 text-white px-3 py-2.5 flex items-center gap-2 shadow">
+    <div className="min-h-[100dvh] max-w-md mx-auto flex flex-col bg-brand-50">
+      <header className="sticky top-0 z-30 bg-white/95 border-b-2 border-brand-100 px-3 py-2 flex items-center gap-2">
         <div className="flex-1">
-          <h1 className="font-bold leading-tight">汉语说 · Hán Ngữ Nói</h1>
-          <p className="text-[10px] text-red-100">{aiReady ? 'Nói chuyện để học — học ngay khi nói' : 'Chưa cài AI — bấm ⚙'}</p>
+          <h1 className="font-display font-bold text-lg leading-tight text-brand-700">汉语说 · Hán Ngữ Nói</h1>
+          <p className="text-[10px] text-slate-500">{aiReady ? 'Nói chuyện để học — học ngay khi nói' : 'Chưa cài AI — bấm ⚙'}</p>
         </div>
         <InstallButton />
         <label className="sr-only" htmlFor="level">
@@ -44,7 +44,7 @@ function Shell() {
           aria-label="Cấp độ"
           value={String(level)}
           onChange={(e) => setLevel(e.target.value === 'free' ? 'free' : Number(e.target.value))}
-          className="bg-white/15 text-white text-xs font-semibold rounded-lg px-2 py-1.5 border border-white/30"
+          className="h-11 bg-brand-50 text-brand-800 text-xs font-semibold rounded-xl px-2 border-2 border-brand-200"
         >
           {LEVELS.map((l) => (
             <option key={l} value={String(l)} className="text-slate-900">
@@ -52,7 +52,7 @@ function Shell() {
             </option>
           ))}
         </select>
-        <button type="button" aria-label="Cài đặt AI" onClick={() => setShowSettings(true)} className="p-2 rounded-lg bg-white/15">
+        <button type="button" aria-label="Cài đặt AI" onClick={() => setShowSettings(true)} className="w-11 h-11 flex items-center justify-center rounded-xl bg-brand-50 border-2 border-brand-200 text-brand-700">
           <Settings className="w-4 h-4" />
         </button>
       </header>
@@ -68,7 +68,7 @@ function Shell() {
         </Suspense>
       </main>
 
-      <nav role="tablist" className="fixed bottom-0 inset-x-0 z-30 max-w-md mx-auto bg-white border-t border-slate-200 grid grid-cols-6 pb-[env(safe-area-inset-bottom)]">
+      <nav role="tablist" className="fixed bottom-0 inset-x-0 z-30 max-w-md mx-auto bg-white border-t-2 border-brand-100 grid grid-cols-6 pb-[env(safe-area-inset-bottom)]">
         {TABS.map((t) => {
           const Icon = t.icon;
           const active = tab === t.id;
@@ -79,9 +79,9 @@ function Shell() {
               aria-selected={active}
               type="button"
               onClick={() => setTab(t.id)}
-              className={`relative py-2 flex flex-col items-center gap-0.5 text-[10px] font-semibold ${active ? 'text-red-700' : 'text-slate-500'}`}
+              className={`relative min-h-[52px] py-1.5 flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${active ? 'text-brand-700' : 'text-slate-500'}`}
             >
-              <Icon className={`w-5 h-5 ${t.id === 'speak' && !active ? 'text-red-500' : ''}`} />
+              <Icon className={`w-5 h-5 ${t.id === 'speak' && !active ? 'text-brand-500' : ''}`} />
               {t.label}
               {t.id === 'notebook' && dueCount > 0 && (
                 <span className="absolute top-1 right-2 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[9px] leading-4">{dueCount}</span>

@@ -25,7 +25,7 @@ export default function PhonicsPanel() {
       <div className="grid grid-cols-4 gap-2">
         {TONES.map(([py, han, note]) => (
           <button key={py} type="button" onClick={() => say(han)} className="bg-white border border-slate-200 rounded-xl p-2 text-center">
-            <span className="block text-xl text-red-600">{py}</span>
+            <span className="block text-xl text-brand-600">{py}</span>
             <span className="block text-[10px] text-slate-500 leading-tight">{note}</span>
           </button>
         ))}
@@ -36,14 +36,14 @@ export default function PhonicsPanel() {
 
       {current && (
         <div data-testid="syllable-detail" className="bg-amber-50 border border-amber-200 rounded-2xl p-3 space-y-2">
-          <p className="text-lg font-bold text-red-700">{current.syllable}</p>
+          <p className="text-lg font-bold text-brand-700">{current.syllable}</p>
           {current.examples.map((e) => (
             <div key={e.hanzi} className="flex items-center gap-2 bg-white rounded-xl p-2">
               <span className="text-2xl">{e.hanzi}</span>
               <span className="flex-1 text-xs text-slate-600">
-                <span className="text-red-600">{e.pinyin}</span> · {e.meaning}
+                <span className="text-brand-600">{e.pinyin}</span> · {e.meaning}
               </span>
-              <button type="button" aria-label={`Nghe ${e.hanzi}`} onClick={() => say(e.hanzi)} className="p-2 text-red-600">
+              <button type="button" aria-label={`Nghe ${e.hanzi}`} onClick={() => say(e.hanzi)} className="p-2 text-brand-600">
                 <Volume2 className="w-4 h-4" />
               </button>
             </div>
@@ -64,7 +64,7 @@ export default function PhonicsPanel() {
                   setPick(s.syllable);
                   say(s.examples[0].hanzi);
                 }}
-                className={`px-2.5 py-1.5 rounded-lg border text-sm ${s.syllable === pick ? 'bg-red-600 text-white border-red-600' : 'bg-white border-slate-200'}`}
+                className={`px-2.5 py-1.5 rounded-lg border text-sm ${s.syllable === pick ? 'bg-brand-600 text-white border-brand-600' : 'bg-white border-slate-200'}`}
               >
                 {s.syllable}
               </button>

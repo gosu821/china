@@ -46,9 +46,9 @@ export default function ReadTab() {
         </button>
         <div className="flex gap-2 text-xs">
           <label className="flex items-center gap-1">
-            <input type="checkbox" checked={showVi} onChange={(e) => setShowVi(e.target.checked)} className="accent-red-600" /> Nghĩa
+            <input type="checkbox" checked={showVi} onChange={(e) => setShowVi(e.target.checked)} className="accent-brand-600" /> Nghĩa
           </label>
-          <button type="button" onClick={() => speak(t.lines.map((l) => l.hanzi).join(''), { rate: settings.rate })} className="px-2 py-1 rounded-lg bg-red-50 text-red-700 flex items-center gap-1">
+          <button type="button" onClick={() => speak(t.lines.map((l) => l.hanzi).join(''), { rate: settings.rate })} className="px-2 py-1 rounded-lg bg-brand-50 text-brand-700 flex items-center gap-1">
             <Volume2 className="w-3.5 h-3.5" /> Nghe cả bài
           </button>
         </div>
@@ -61,12 +61,12 @@ export default function ReadTab() {
         {t.lines.map((l, i) => (
           <div key={i} className="border-t border-slate-100 pt-2">
             <div className="flex items-start gap-2">
-              {l.speaker && <span className="text-[11px] font-bold text-red-700 shrink-0 mt-2" style={{ fontFamily: '"Noto Sans SC",sans-serif' }}>{l.speaker}</span>}
+              {l.speaker && <span className="text-[11px] font-bold text-brand-700 shrink-0 mt-2" style={{ fontFamily: '"Noto Sans SC",sans-serif' }}>{l.speaker}</span>}
               <div className="flex-1 min-w-0">
                 <Sentence text={l.hanzi} dict={dict} newChars={newChars(l.hanzi)} pinyinMode={settings.pinyinMode} onTap={openWord} size="text-lg" />
                 {showVi && l.vi && <p className="text-xs text-slate-500">{l.vi}</p>}
               </div>
-              <button type="button" aria-label="Nghe dòng" onClick={() => speak(l.hanzi, { rate: settings.rate })} className="p-1 text-red-600">
+              <button type="button" aria-label="Nghe dòng" onClick={() => speak(l.hanzi, { rate: settings.rate })} className="p-1 text-brand-600">
                 <Volume2 className="w-4 h-4" />
               </button>
               <button type="button" aria-label="Đọc dòng" onClick={() => setPractice(practice === i ? null : i)} className="p-1 text-slate-700">

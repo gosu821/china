@@ -50,7 +50,7 @@ function Cards() {
           ))}
         </select>
         <label className="text-[11px] flex items-center gap-1 text-slate-600">
-          <input type="checkbox" checked={showMeaning} onChange={(e) => setShowMeaning(e.target.checked)} className="accent-red-600" /> Nghĩa
+          <input type="checkbox" checked={showMeaning} onChange={(e) => setShowMeaning(e.target.checked)} className="accent-brand-600" /> Nghĩa
         </label>
       </div>
 
@@ -65,7 +65,7 @@ function Cards() {
         </div>
         <div className="text-center space-y-1">
           <Sentence text={w.hanzi} dict={dict} newChars={[]} pinyinMode="none" onTap={openWord} size="text-5xl" />
-          <p className="text-red-600">{w.pinyin}</p>
+          <p className="text-brand-600">{w.pinyin}</p>
           {showMeaning && <p className="text-lg text-slate-800">{w.meaning}</p>}
         </div>
         <SayIt target={w.hanzi} size="text-xl" compact showTarget={false} />
@@ -75,7 +75,7 @@ function Cards() {
               <div className="flex-1">
                 <Sentence text={w.example.hanzi} dict={dict} newChars={newChars(w.example.hanzi)} pinyinMode={settings.pinyinMode} onTap={openWord} size="text-lg" />
               </div>
-              <button type="button" aria-label="Nghe câu ví dụ" onClick={() => speak(w.example.hanzi, { rate: settings.rate })} className="p-1 text-red-600">
+              <button type="button" aria-label="Nghe câu ví dụ" onClick={() => speak(w.example.hanzi, { rate: settings.rate })} className="p-1 text-brand-600">
                 <Volume2 className="w-4 h-4" />
               </button>
             </div>
@@ -96,7 +96,7 @@ function Cards() {
         <button type="button" onClick={() => setIdx((i) => (i > 0 ? i - 1 : list.length - 1))} className="py-2.5 rounded-xl bg-slate-100 text-sm font-semibold">
           ← Từ trước
         </button>
-        <button type="button" onClick={() => setIdx((i) => i + 1)} className="py-2.5 rounded-xl bg-red-600 text-white text-sm font-semibold">
+        <button type="button" onClick={() => setIdx((i) => i + 1)} className="py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold">
           Từ tiếp →
         </button>
       </div>
@@ -108,14 +108,14 @@ export default function VocabTab() {
   const [view, setView] = useState('cards');
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-3 gap-1 bg-slate-200/70 p-1 rounded-xl">
+      <div className="grid grid-cols-3 gap-1 bg-brand-100 p-1 rounded-xl">
         {VIEWS.map(([id, label]) => (
           <button
             key={id}
             type="button"
             aria-pressed={view === id}
             onClick={() => setView(id)}
-            className={`py-1.5 rounded-lg text-xs font-bold ${view === id ? 'bg-white text-red-700 shadow-sm' : 'text-slate-500'}`}
+            className={`py-1.5 rounded-lg text-xs font-bold ${view === id ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-500'}`}
           >
             {label}
           </button>

@@ -8,11 +8,46 @@ body {
   overscroll-behavior-y: none;
 }
 body {
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans SC', sans-serif;
+  @apply bg-brand-50 text-brand-900 font-sans;
+}
+h1,
+h2,
+h3 {
+  @apply font-display;
 }
 ruby {
   ruby-position: over;
 }
 rt {
   line-height: 1;
+}
+
+@layer base {
+  button:not(:disabled),
+  select,
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+  button {
+    touch-action: manipulation;
+    transition: transform 150ms ease-out, background-color 200ms ease-out, color 200ms ease-out;
+  }
+  button:not(:disabled):active {
+    transform: scale(0.96);
+  }
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-brand-600;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -4,7 +4,7 @@ import { pinyin } from 'pinyin-pro';
 const HAN = /\p{Script=Han}/u;
 
 /** Chinese text with a tone-marked pinyin line above it (for non-tappable sentences). */
-export default function PinyinText({ text, className = '', pyClass = 'text-red-600', textClass = '' }) {
+export default function PinyinText({ text, className = '', pyClass = 'text-brand-600', textClass = '' }) {
   const py = useMemo(() => (text && HAN.test(text) ? pinyin(text) : ''), [text]);
   if (!text) return null;
   return (

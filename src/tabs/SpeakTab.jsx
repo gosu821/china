@@ -77,7 +77,7 @@ function TopicPack({ topic, pack, loading, error, onReload }) {
               onClick={() => openWord({ text: w.word, entry: { hanzi: w.word, pinyin: w.pinyin, meaning: w.vi, example: w.example ? { hanzi: w.example, vi: w.exampleVi } : undefined } })}
               className={`shrink-0 bg-white rounded-lg px-2 py-0.5 text-left border ${savedSet.has(w.word) ? 'border-emerald-300' : 'border-amber-200'}`}
             >
-              <span className="text-[10px] text-red-600 block leading-tight">{w.pinyin}</span>
+              <span className="text-[10px] text-brand-600 block leading-tight">{w.pinyin}</span>
               <span className="text-sm" style={{ fontFamily: '"Noto Sans SC",sans-serif' }}>{w.word}</span>{' '}
               <span className="text-[10px] text-slate-500">{w.vi}</span>
             </button>
@@ -99,7 +99,7 @@ function TopicPack({ topic, pack, loading, error, onReload }) {
                   </p>
                 )}
               </div>
-              <button type="button" aria-label={`Nghe ${w.word}`} onClick={() => speak(w.example || w.word, { rate: settings.rate })} className="p-1 text-red-600">
+              <button type="button" aria-label={`Nghe ${w.word}`} onClick={() => speak(w.example || w.word, { rate: settings.rate })} className="p-1 text-brand-600">
                 <Volume2 className="w-4 h-4" />
               </button>
               <button type="button" aria-label={`Lưu ${w.word}`} onClick={() => saveWords([toEntry(w)])} className="p-1 text-amber-700">
@@ -115,7 +115,6 @@ function TopicPack({ topic, pack, loading, error, onReload }) {
 
 function TeachCard({ teach, onSend, onClose }) {
   const { settings, openWord } = useApp();
-  const [autoSent, setAutoSent] = useState(false);
   if (teach.loading) {
     return (
       <div data-testid="teach-card" className="bg-sky-50 border border-sky-200 rounded-2xl p-3 text-xs text-sky-800 flex items-center gap-2">
@@ -127,20 +126,12 @@ function TeachCard({ teach, onSend, onClose }) {
   return (
     <div data-testid="teach-card" className="bg-sky-50 border border-sky-200 rounded-2xl p-3 space-y-2">
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-bold text-sky-900">🇻🇳 → 🇨🇳 Bạn muốn nói: “{teach.viText}”</span>
+        <span className="text-[11px] font-bold text-sky-900">Việt → Trung. Bạn muốn nói: “{teach.viText}”</span>
         <button type="button" aria-label="Bỏ" onClick={onClose} className="p-1 text-slate-500">
           <X className="w-4 h-4" />
         </button>
       </div>
-      <SayIt
-        target={t.hanzi}
-        onScored={(r) => {
-          if (r.score >= 60 && !autoSent) {
-            setAutoSent(true);
-            setTimeout(() => onSend(t.hanzi), 900);
-          }
-        }}
-      />
+      <SayIt target={t.hanzi} />
       <p className="text-xs text-slate-600">{t.vi}</p>
       {t.words.length > 0 && (
         <div className="flex flex-wrap gap-1">
@@ -156,8 +147,8 @@ function TeachCard({ teach, onSend, onClose }) {
           ))}
         </div>
       )}
-      {t.note && <p className="text-[11px] bg-white rounded-lg px-2 py-1 text-slate-700">💡 {t.note}</p>}
-      <p className="text-[11px] text-sky-800">Đọc lại đạt từ 60 điểm thì tự gửi. Hoặc bấm gửi luôn.</p>
+      {t.note && <p className="text-[11px] bg-white rounded-lg px-2 py-1 text-slate-700">Mẹo: {t.note}</p>}
+      <p className="text-[11px] text-sky-800">Đọc lại để kiểm tra, thấy ổn thì bấm gửi.</p>
       <button type="button" onClick={() => onSend(t.hanzi)} className="w-full py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">
         Gửi câu này
       </button>
@@ -170,16 +161,16 @@ function Message({ m, isLast, onSuggestion }) {
   const { dict, newChars, settings, openWord } = useApp();
   const [showVi, setShowVi] = useState(false);
   if (m.role === 'error') {
-    return <div className="text-xs bg-red-50 text-red-700 border border-red-200 rounded-xl px-3 py-2 mr-6">⚠ {m.text}</div>;
+    return <div className="text-xs bg-brand-50 text-brand-700 border border-brand-200 rounded-xl px-3 py-2 mr-6">⚠ {m.text}</div>;
   }
   if (m.role === 'user') {
     const meaning = m.fromVi || m.vi;
     return (
-      <div data-testid="user-msg" className="ml-8 bg-red-50 border border-red-200 rounded-2xl rounded-br-md px-3 py-2">
+      <div data-testid="user-msg" className="ml-8 bg-brand-50 border border-brand-200 rounded-2xl rounded-br-md px-3 py-2">
         <Sentence text={m.hanzi} dict={dict} newChars={newChars(m.hanzi)} pinyinMode={settings.pinyinMode} onTap={openWord} size="text-lg" />
         {meaning &&
           (settings.showVi || showVi ? (
-            <p className="text-xs text-slate-600">{m.fromVi ? `🇻🇳 ${meaning}` : meaning}</p>
+            <p className="text-xs text-slate-600">{m.fromVi ? `Việt: ${meaning}` : meaning}</p>
           ) : (
             <button type="button" onClick={() => setShowVi(true)} className="text-[11px] text-slate-400 underline">
               Xem nghĩa
@@ -192,7 +183,7 @@ function Message({ m, isLast, onSuggestion }) {
     <div className="mr-5 space-y-1.5">
       {m.correction && (
         <div className="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 space-y-1">
-          <p className="text-[11px] font-bold text-amber-900">✏ Câu của bạn nói tự nhiên hơn là:</p>
+          <p className="text-[11px] font-bold text-amber-900">Câu của bạn nói tự nhiên hơn là:</p>
           <SayIt target={m.correction.hanzi} size="text-lg" compact />
           {m.correction.note && <p className="text-[11px] text-amber-900">{m.correction.note}</p>}
         </div>
@@ -202,7 +193,7 @@ function Message({ m, isLast, onSuggestion }) {
           <div className="flex-1 min-w-0">
             <Sentence text={m.hanzi} dict={dict} newChars={newChars(m.hanzi)} pinyinMode={settings.pinyinMode} onTap={openWord} />
           </div>
-          <button type="button" aria-label="Nghe câu" onClick={() => speak(m.hanzi, { rate: settings.rate })} className="p-1.5 rounded-lg bg-red-50 text-red-600 shrink-0">
+          <button type="button" aria-label="Nghe câu" onClick={() => speak(m.hanzi, { rate: settings.rate })} className="p-1.5 rounded-lg bg-brand-50 text-brand-600 shrink-0">
             <Volume2 className="w-4 h-4" />
           </button>
         </div>
@@ -375,10 +366,9 @@ export default function SpeakTab() {
     else sendChinese(input);
   };
 
+  // Never send straight from the mic: the learner checks the sentence first.
   const mic = useMic((text) => {
-    if (!text) return;
-    if (mode === 'vi') askTeach(text);
-    else sendChinese(text);
+    if (text) setInput(text);
   });
 
   const reset = () => {
@@ -400,13 +390,13 @@ export default function SpeakTab() {
   const lastAiIdx = messages.map((m) => m.role).lastIndexOf('ai');
 
   return (
-    <div className={`flex flex-col gap-2 ${view === 'chat' ? 'h-[calc(100dvh-8.75rem)]' : ''}`}>
-      <div className="grid grid-cols-2 gap-1 bg-slate-200/80 p-1 rounded-xl">
+    <div className={`flex flex-col gap-2 ${view === 'chat' ? 'h-[calc(100dvh-9.25rem)]' : ''}`}>
+      <div className="grid grid-cols-2 gap-1 bg-brand-100 p-1 rounded-xl">
         {[
-          ['chat', '💬 Nói chuyện'],
-          ['homework', `📝 Bài tập về nhà${hw ? ` (${progress(hw).done}/${progress(hw).total})` : ''}`]
+          ['chat', 'Nói chuyện'],
+          ['homework', `Bài tập về nhà${hw ? ` (${progress(hw).done}/${progress(hw).total})` : ''}`]
         ].map(([id, label]) => (
-          <button key={id} type="button" onClick={() => setView(id)} className={`py-1.5 rounded-lg text-xs font-semibold ${view === id ? 'bg-white text-red-700 shadow-sm' : 'text-slate-600'}`}>
+          <button key={id} type="button" onClick={() => setView(id)} className={`py-1.5 rounded-lg text-xs font-semibold ${view === id ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-600'}`}>
             {label}
           </button>
         ))}
@@ -433,11 +423,11 @@ export default function SpeakTab() {
           </div>
           {showTopics && (
             <div className="flex flex-wrap gap-1">
-              <button type="button" onClick={() => pickTopic('')} className="text-[11px] px-2 py-1 rounded-lg bg-slate-800 text-white">
+              <button type="button" onClick={() => pickTopic('')} className="text-[11px] px-2 py-1 rounded-lg bg-brand-800 text-white">
                 Tự do (AI tự đoán)
               </button>
               {TOPICS.map((t) => (
-                <button key={t} type="button" onClick={() => pickTopic(t)} className={`text-[11px] px-2 py-1 rounded-lg border ${manualTopic === t ? 'bg-red-600 text-white' : 'bg-white'}`}>
+                <button key={t} type="button" onClick={() => pickTopic(t)} className={`text-[11px] px-2 py-1 rounded-lg border ${manualTopic === t ? 'bg-brand-600 text-white' : 'bg-white'}`}>
                   {t}
                 </button>
               ))}
@@ -457,7 +447,7 @@ export default function SpeakTab() {
           )}
           {topic && !settings.autoTopicPack && !topicPacks[topic] && !packState.loading && (
             <button type="button" onClick={() => loadPack(topic)} className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl py-1.5">
-              ✨ Mở từ mới chủ đề “{topic}”
+              Mở từ mới chủ đề “{topic}”
             </button>
           )}
 
@@ -475,7 +465,7 @@ export default function SpeakTab() {
             ))}
             {loading && (
               <div className="inline-flex items-center gap-1.5 text-xs bg-slate-100 text-slate-600 rounded-xl px-3 py-2">
-                <RefreshCw className="w-3.5 h-3.5 animate-spin text-red-600" /> 小语 đang trả lời...
+                <RefreshCw className="w-3.5 h-3.5 animate-spin text-brand-600" /> 小语 đang trả lời...
               </div>
             )}
           {practice && (
@@ -486,9 +476,9 @@ export default function SpeakTab() {
                     <X className="w-4 h-4" />
                   </button>
                 </div>
-                <SayIt target={practice.hanzi} onScored={(r) => r.score >= 60 && setTimeout(() => sendChinese(practice.hanzi), 900)} />
+                <SayIt target={practice.hanzi} />
                 <button type="button" onClick={() => sendChinese(practice.hanzi)} className="w-full py-1.5 rounded-xl bg-slate-100 text-xs font-semibold">
-                  Gửi luôn
+                  Gửi câu này
                 </button>
               </div>
             )}
@@ -497,21 +487,41 @@ export default function SpeakTab() {
             <div ref={endRef} />
           </div>
 
-          <div className="shrink-0 bg-slate-50 pt-1 space-y-1.5">
-            <div className="grid grid-cols-2 gap-1 bg-slate-200/80 p-1 rounded-xl">
-              <button type="button" onClick={() => setMode('zh')} className={`py-1.5 rounded-lg text-xs font-semibold ${mode === 'zh' ? 'bg-white text-red-700 shadow-sm' : 'text-slate-600'}`}>
-                🇨🇳 Nói Trung
+          <div className="shrink-0 bg-brand-50 pt-1 space-y-1.5">
+            <div className="grid grid-cols-2 gap-1 bg-brand-100 p-1 rounded-xl">
+              <button type="button" onClick={() => setMode('zh')} className={`py-1.5 rounded-lg text-xs font-semibold ${mode === 'zh' ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-600'}`}>
+                Nói Trung
               </button>
               <button type="button" onClick={() => setMode('vi')} className={`py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 ${mode === 'vi' ? 'bg-white text-sky-700 shadow-sm' : 'text-slate-600'}`}>
-                <Languages className="w-3.5 h-3.5" /> 🇻🇳 Nói Việt (chưa biết nói)
+                <Languages className="w-3.5 h-3.5" /> Nói Việt (chưa biết nói)
               </button>
             </div>
+            {!mic.listening && input.trim() && (
+              <div data-testid="heard" className="bg-white border border-brand-200 rounded-2xl px-3 py-2 flex items-start gap-2 shadow-sm">
+                <div className="flex-1 min-w-0 max-h-32 overflow-y-auto">
+                  <p className="text-[11px] text-slate-500">Kiểm tra câu rồi bấm gửi. Sai thì sửa trong ô hoặc nói lại.</p>
+                  {mode === 'zh' ? (
+                    <Sentence text={input} dict={app.dict} newChars={[]} pinyinMode="all" onTap={app.openWord} size="text-xl" />
+                  ) : (
+                    <p className="text-base text-slate-800">{input}</p>
+                  )}
+                </div>
+                {mode === 'zh' && (
+                  <button type="button" aria-label="Nghe câu của tôi" onClick={() => speak(input, { rate: settings.rate })} className="w-11 h-11 shrink-0 flex items-center justify-center rounded-xl text-brand-600">
+                    <Volume2 className="w-5 h-5" />
+                  </button>
+                )}
+                <button type="button" aria-label="Bỏ câu này" onClick={() => setInput('')} className="w-11 h-11 shrink-0 flex items-center justify-center rounded-xl text-slate-500">
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            )}
             <form onSubmit={submit} className="flex items-center gap-2">
               <button
                 type="button"
                 aria-label={mic.listening ? 'Dừng nghe' : 'Bấm để nói'}
                 onClick={() => mic.toggle(mode === 'vi' ? 'vi-VN' : 'zh-CN')}
-                className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${mic.listening ? 'bg-red-600 text-white animate-pulse' : mode === 'vi' ? 'bg-sky-600 text-white' : 'bg-red-600 text-white'}`}
+                className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${mic.listening ? 'bg-red-600 text-white animate-pulse' : mode === 'vi' ? 'bg-sky-600 text-white shadow' : 'bg-brand-600 text-white shadow'}`}
               >
                 <Mic className="w-5 h-5" />
               </button>
@@ -520,9 +530,9 @@ export default function SpeakTab() {
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={mode === 'vi' ? 'Gõ hoặc nói tiếng Việt điều bạn muốn nói...' : 'Gõ hoặc nói tiếng Trung...'}
                 enterKeyHint="send"
-                className="min-w-0 flex-1 h-12 px-3 rounded-2xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-red-500"
+                className="min-w-0 flex-1 h-12 px-3 rounded-2xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-brand-500"
               />
-              <button type="submit" aria-label="Gửi" disabled={loading || !input.trim()} className="h-12 px-3 rounded-2xl bg-slate-800 disabled:bg-slate-300 text-white">
+              <button type="submit" aria-label="Gửi" disabled={loading || !input.trim()} className="h-12 min-w-12 px-3 rounded-2xl bg-go-600 disabled:bg-slate-300 text-white flex items-center justify-center shadow">
                 <Send className="w-4 h-4" />
               </button>
             </form>

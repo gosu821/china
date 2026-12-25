@@ -35,7 +35,7 @@ function Task({ task, index, onScore }) {
           <div className="flex-1">
             <Sentence text={task.question} dict={dict} newChars={newChars(task.question)} pinyinMode={settings.pinyinMode} onTap={openWord} size="text-lg" />
           </div>
-          <button type="button" aria-label="Nghe câu hỏi" onClick={() => speak(task.question, { rate: settings.rate })} className="p-1 text-red-600">
+          <button type="button" aria-label="Nghe câu hỏi" onClick={() => speak(task.question, { rate: settings.rate })} className="p-1 text-brand-600">
             <Volume2 className="w-4 h-4" />
           </button>
         </div>
@@ -85,7 +85,7 @@ export default function HomeworkPanel({ hw, assigning, error, online, onAssign, 
           type="button"
           onClick={onAssign}
           disabled={assigning || !online}
-          className="shrink-0 px-3 py-2 rounded-xl bg-red-600 disabled:bg-slate-300 text-white text-xs font-bold flex items-center gap-1"
+          className="shrink-0 px-3 py-2 rounded-xl bg-brand-600 disabled:bg-slate-300 text-white text-xs font-bold flex items-center gap-1"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${assigning ? 'animate-spin' : ''}`} /> Giao bài mới
         </button>

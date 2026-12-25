@@ -53,7 +53,7 @@ export default function QuizTab() {
         <PinyinText text={it.q.replace(/_{2,}/, picked ? `【${picked}】` : '（ ？ ）')} className="text-xl leading-relaxed" />
         <div className="grid grid-cols-2 gap-2">
           {it.options.map((o) => {
-            const state = !picked ? 'bg-slate-50' : o === it.answer ? 'bg-emerald-100 border-emerald-400' : o === picked ? 'bg-red-100 border-red-400' : 'opacity-50';
+            const state = !picked ? 'bg-slate-50' : o === it.answer ? 'bg-emerald-100 border-emerald-400' : o === picked ? 'bg-brand-100 border-brand-400' : 'opacity-50';
             return (
               <button
                 key={o}
@@ -71,11 +71,11 @@ export default function QuizTab() {
         </div>
         {picked && (
           <div className="space-y-2 border-t border-slate-100 pt-3">
-            <p className={`text-sm font-bold ${picked === it.answer ? 'text-emerald-700' : 'text-red-600'}`}>
+            <p className={`text-sm font-bold ${picked === it.answer ? 'text-emerald-700' : 'text-brand-600'}`}>
               {picked === it.answer ? '✓ Đúng!' : `✗ Đáp án: ${it.answer}`} Đọc to cả câu:
             </p>
             <SayIt target={full} size="text-lg" />
-            <button type="button" onClick={nextQ} className="w-full py-2 rounded-xl bg-red-600 text-white text-sm font-semibold">
+            <button type="button" onClick={nextQ} className="w-full py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold">
               Câu tiếp →
             </button>
           </div>
