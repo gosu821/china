@@ -41,7 +41,7 @@ function StrokeBox({ char, mode }) {
     <div className="flex flex-col items-center gap-1">
       <div
         ref={ref}
-        className="w-[180px] h-[180px] bg-[linear-gradient(#f1f5f9_1px,transparent_1px),linear-gradient(90deg,#f1f5f9_1px,transparent_1px)] bg-[size:90px_90px] border border-slate-200 rounded-xl flex items-center justify-center text-xs text-slate-400"
+        className="w-[180px] h-[180px] bg-[linear-gradient(#f1f5f9_1px,transparent_1px),linear-gradient(90deg,#f1f5f9_1px,transparent_1px)] bg-[size:90px_90px] border-2 border-brand-200 rounded-xl flex items-center justify-center text-xs text-slate-400"
       />
       {mode !== 'quiz' && (
         <button type="button" onClick={() => writerRef.current?.animateCharacter()} className="text-[11px] text-brand-700 flex items-center gap-1">
@@ -155,7 +155,7 @@ export default function WordCard() {
                     key={i}
                     type="button"
                     onClick={() => setActiveChar(i)}
-                    className={`w-9 h-9 rounded-lg text-lg ${i === activeChar ? 'bg-brand-600 text-white' : 'bg-slate-100'}`}
+                    className={`w-9 h-9 rounded-lg text-lg ${i === activeChar ? 'clay-brand' : 'bg-slate-100'}`}
                   >
                     {c}
                   </button>
@@ -185,7 +185,7 @@ export default function WordCard() {
           disabled={saved}
           onClick={() => saveWord({ hanzi: text, pinyin: py, meaning, example, exampleVi })}
           className={`w-full py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 ${
-            saved ? 'bg-emerald-50 text-emerald-700' : 'bg-brand-600 text-white'
+            saved ? 'bg-emerald-50 text-emerald-700' : 'clay-brand'
           }`}
         >
           {saved ? <Check className="w-4 h-4" /> : <BookmarkPlus className="w-4 h-4" />} {saved ? 'Đã lưu trong sổ' : 'Lưu vào sổ'}

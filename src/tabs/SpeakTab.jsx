@@ -5,10 +5,12 @@ import { usePersistentState } from '../lib/usePersistentState';
 import { useMic } from '../components/useMic';
 import { buildChatMessages, buildTeachMessages, buildTopicWordsMessages, normalizeChatReply, normalizeTeachReply, normalizeTopicWords } from '../lib/prompt';
 import { speak } from '../lib/speech';
+import { go } from '../lib/route';
 import Sentence from '../components/Sentence';
 import SayIt from '../components/SayIt';
 import PinyinText from '../components/PinyinText';
 import HomeworkPanel from '../components/HomeworkPanel';
+import { offlineReply, offlineTeach } from '../lib/offlineChat';
 import { buildMemoryMessages, normalizeMemory, shouldUpdateMemory } from '../lib/memory';
 import { buildHomeworkMessages, normalizeHomework, recordAttempt, progress, shouldAutoAssign } from '../lib/homework';
 
@@ -188,7 +190,7 @@ function Message({ m, isLast, onSuggestion }) {
           {m.correction.note && <p className="text-[11px] text-amber-900">{m.correction.note}</p>}
         </div>
       )}
-      <div className="bg-white border border-slate-200 rounded-2xl rounded-bl-md px-3 py-2 shadow-sm">
+      <div className="bg-white border-2 border-brand-200 rounded-2xl rounded-bl-md px-3 py-2 shadow-sm">
         <div className="flex items-start gap-2">
           <div className="flex-1 min-w-0">
             <Sentence text={m.hanzi} dict={dict} newChars={newChars(m.hanzi)} pinyinMode={settings.pinyinMode} onTap={openWord} />
@@ -210,7 +212,7 @@ function Message({ m, isLast, onSuggestion }) {
         <div className="space-y-1">
           <p className="text-[11px] text-slate-400">Gợi ý trả lời (chạm để nói thử):</p>
           {m.suggestions.map((s, i) => (
-            <button key={i} type="button" onClick={() => onSuggestion(s)} className="w-full text-left bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
+            <button key={i} type="button" onClick={() => onSuggestion(s)} className="w-full text-left bg-slate-50 border-2 border-brand-200 rounded-xl px-3 py-1.5">
               <PinyinText text={s.hanzi} className="text-sm" />
               <span className="block text-[11px] text-slate-500">{s.vi}</span>
             </button>
@@ -308,10 +310,13 @@ export default function SpeakTab() {
     setPractice(null);
     setLoading(true);
     try {
-      const { json, raw } = await askJson(
-        buildChatMessages({ level, history, savedWords, knownSample, topic: manualTopic, memory: aiMemory })
-      );
-      const r = normalizeChatReply(json, raw);
+      let r;
+      if (aiReady) {
+        const { json, raw } = await askJson(
+          buildChatMessages({ level, history, savedWords, knownSample, topic: manualTopic, memory: aiMemory })
+        );
+        r = normalizeChatReply(json, raw);
+      } else r = offlineReply(history);
       addEntries(r.newWords);
       setMessages((prev) => {
         const next = [...prev];
@@ -322,7 +327,7 @@ export default function SpeakTab() {
       setMessages((prev) => [...prev, { role: 'ai', hanzi: r.reply.hanzi, vi: r.reply.vi, correction: r.correction, suggestions: r.suggestions, newWords: r.newWords }]);
       if (settings.autoSpeak) speak(r.reply.hanzi, { rate: settings.rate });
       const userCount = history.filter((m) => m.role === 'user').length;
-      if (shouldUpdateMemory(userCount, memoryAt)) {
+      if (aiReady && shouldUpdateMemory(userCount, memoryAt)) {
         setMemoryAt(userCount);
         const full = [...history, { role: 'ai', hanzi: r.reply.hanzi }];
         askJson(buildMemoryMessages({ oldMemory: aiMemory, history: full }))
@@ -334,7 +339,7 @@ export default function SpeakTab() {
       const t = manualTopic || r.topic;
       if (t && t !== topic) {
         setTopic(t);
-        if (settings.autoTopicPack) loadPack(t);
+        if (aiReady && settings.autoTopicPack) loadPack(t);
       }
     } catch (e) {
       pushError(e);
@@ -347,6 +352,12 @@ export default function SpeakTab() {
     const v = viText.trim();
     if (!v) return;
     setInput('');
+    if (!aiReady) {
+      const data = offlineTeach(v);
+      if (data) return setTeach({ loading: false, viText: v, data });
+      setTeach(null);
+      return setMessages((prev) => [...prev, { role: 'error', text: 'Câu này chưa có trong mẫu sẵn. Thử câu ngắn hơn, hoặc cài AI trong mục Cài đặt để dịch mọi câu.' }]);
+    }
     setTeach({ loading: true, viText: v });
     try {
       const { json } = await askJson(buildTeachMessages({ level, viText: v, history: msgsRef.current.filter((m) => m.hanzi) }));
@@ -383,14 +394,14 @@ export default function SpeakTab() {
     setShowTopics(false);
     if (t) {
       setTopic(t);
-      if (settings.autoTopicPack) loadPack(t);
+      if (aiReady && settings.autoTopicPack) loadPack(t);
     }
   };
 
   const lastAiIdx = messages.map((m) => m.role).lastIndexOf('ai');
 
   return (
-    <div className={`flex flex-col gap-2 ${view === 'chat' ? 'h-[calc(100dvh-9.25rem)]' : ''}`}>
+    <div className={`flex flex-col gap-2 ${view === 'chat' ? 'h-[calc(100dvh-10.25rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))]' : ''}`}>
       <div className="grid grid-cols-2 gap-1 bg-brand-100 p-1 rounded-xl">
         {[
           ['chat', 'Nói chuyện'],
@@ -414,7 +425,7 @@ export default function SpeakTab() {
       ) : (
         <>
           <div className="flex items-center gap-2 text-xs">
-            <button type="button" onClick={() => setShowTopics((s) => !s)} className="flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-700">
+            <button type="button" onClick={() => setShowTopics((s) => !s)} className="flex items-center gap-1 px-2 py-1 rounded-lg bg-white border-2 border-brand-200 text-slate-700">
               <Tag className="w-3.5 h-3.5" /> {manualTopic || topic || 'Chủ đề: tự do'}
             </button>
             <button type="button" onClick={reset} className="ml-auto flex items-center gap-1 text-slate-500" aria-label="Cuộc trò chuyện mới">
@@ -427,7 +438,7 @@ export default function SpeakTab() {
                 Tự do (AI tự đoán)
               </button>
               {TOPICS.map((t) => (
-                <button key={t} type="button" onClick={() => pickTopic(t)} className={`text-[11px] px-2 py-1 rounded-lg border ${manualTopic === t ? 'bg-brand-600 text-white' : 'bg-white'}`}>
+                <button key={t} type="button" onClick={() => pickTopic(t)} className={`text-[11px] px-2 py-1 rounded-lg border ${manualTopic === t ? 'clay-brand' : 'bg-white'}`}>
                   {t}
                 </button>
               ))}
@@ -445,10 +456,19 @@ export default function SpeakTab() {
           {topic && (packState.loading || packState.error || topicPacks[topic]) && (
             <TopicPack topic={topic} pack={topicPacks[topic]} loading={packState.loading} error={packState.error} onReload={() => loadPack(topic, { more: true })} />
           )}
-          {topic && !settings.autoTopicPack && !topicPacks[topic] && !packState.loading && (
+          {aiReady && topic && !settings.autoTopicPack && !topicPacks[topic] && !packState.loading && (
             <button type="button" onClick={() => loadPack(topic)} className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl py-1.5">
               Mở từ mới chủ đề “{topic}”
             </button>
+          )}
+
+          {!aiReady && (
+            <p className="text-xs bg-speak-100 text-speak-800 rounded-xl px-3 py-2">
+              Chế độ không cần API: trả lời theo mẫu sẵn, chưa sửa lỗi.{' '}
+              <button type="button" onClick={() => go('cai-dat')} className="font-semibold underline">
+                Cài AI
+              </button>
+            </p>
           )}
 
           <div data-testid="chat" className="flex-1 min-h-0 space-y-2.5 overflow-y-auto pr-1 pb-1">
@@ -469,7 +489,7 @@ export default function SpeakTab() {
               </div>
             )}
           {practice && (
-              <div className="bg-white border border-slate-200 rounded-2xl p-3 space-y-1">
+              <div className="bg-white border-2 border-brand-200 rounded-2xl p-3 space-y-1">
                 <div className="flex justify-between text-[11px] text-slate-500">
                   <span>Nói thử câu gợi ý — {practice.vi}</span>
                   <button type="button" onClick={() => setPractice(null)} aria-label="Đóng gợi ý">
@@ -521,7 +541,7 @@ export default function SpeakTab() {
                 type="button"
                 aria-label={mic.listening ? 'Dừng nghe' : 'Bấm để nói'}
                 onClick={() => mic.toggle(mode === 'vi' ? 'vi-VN' : 'zh-CN')}
-                className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${mic.listening ? 'bg-red-600 text-white animate-pulse' : mode === 'vi' ? 'bg-sky-600 text-white shadow' : 'bg-brand-600 text-white shadow'}`}
+                className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${mic.listening ? 'bg-red-600 text-white animate-pulse' : mode === 'vi' ? 'bg-sky-600 text-white shadow' : 'clay-speak'}`}
               >
                 <Mic className="w-5 h-5" />
               </button>
@@ -530,7 +550,7 @@ export default function SpeakTab() {
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={mode === 'vi' ? 'Gõ hoặc nói tiếng Việt điều bạn muốn nói...' : 'Gõ hoặc nói tiếng Trung...'}
                 enterKeyHint="send"
-                className="min-w-0 flex-1 h-12 px-3 rounded-2xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-brand-500"
+                className="min-w-0 flex-1 h-12 px-3 rounded-2xl border-2 border-brand-200 bg-white text-sm focus:outline-none focus:border-brand-500"
               />
               <button type="submit" aria-label="Gửi" disabled={loading || !input.trim()} className="h-12 min-w-12 px-3 rounded-2xl bg-go-600 disabled:bg-slate-300 text-white flex items-center justify-center shadow">
                 <Send className="w-4 h-4" />

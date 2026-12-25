@@ -14,16 +14,20 @@ const Field = ({ label, id, children, hint }) => (
   </div>
 );
 
-const inputCls = 'w-full h-10 px-3 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:border-brand-500';
+const inputCls = 'w-full h-10 px-3 rounded-xl border-2 border-brand-200 bg-slate-50 text-sm focus:outline-none focus:border-brand-500';
 
-export default function SettingsModal() {
+export default function SettingsModal({ page = false }) {
   const { settings, setSettings, setShowSettings, aiMemory, setAiMemory } = useApp();
   const [d, setD] = useState({ ...DEFAULT_SETTINGS, ...settings });
   const [mem, setMem] = useState(aiMemory || '');
   const [models, setModels] = useState([]);
   const [status, setStatus] = useState(null); // {ok, msg}
   const [busy, setBusy] = useState(false);
-  const set = (k, v) => setD((p) => ({ ...p, [k]: v }));
+  const [saved, setSaved] = useState(false);
+  const set = (k, v) => {
+    setSaved(false);
+    setD((p) => ({ ...p, [k]: v }));
+  };
 
   const pickPreset = (id) => {
     const p = PRESETS.find((x) => x.id === id);
@@ -74,23 +78,11 @@ export default function SettingsModal() {
     setSettings(d);
     if (mem.trim() !== (aiMemory || '').trim()) setAiMemory(mem.trim());
     setShowSettings(false);
+    if (page) setSaved(true);
   };
 
-  return (
-    <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center" onClick={() => setShowSettings(false)}>
-      <div
-        role="dialog"
-        aria-label="Cài đặt"
-        onClick={(e) => e.stopPropagation()}
-        className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 space-y-3 max-h-[92dvh] overflow-y-auto"
-      >
-        <div className="flex items-center justify-between">
-          <h2 className="font-bold text-slate-900">Cài đặt AI & giọng nói</h2>
-          <button type="button" aria-label="Đóng" onClick={() => setShowSettings(false)} className="p-1.5 rounded-lg bg-slate-100">
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
+  const body = (
+    <>
         <p className="text-[11px] text-slate-500 bg-slate-50 rounded-lg p-2">
           Dùng được mọi AI theo chuẩn OpenAI (<code>/chat/completions</code>): OpenAI, Groq, Gemini, OpenRouter, DeepSeek, Ollama,
           hoặc AI agent riêng của bạn. Key chỉ lưu trên máy này.
@@ -184,15 +176,40 @@ export default function SettingsModal() {
 
         <hr />
         <Field label="AI nhớ về bạn" id="aiMemory" hint="AI tự ghi sau mỗi 6 câu bạn nói, để hỏi han đúng chuyện của bạn. Sửa hoặc xoá tùy ý.">
-          <textarea id="aiMemory" rows={3} value={mem} onChange={(e) => setMem(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm" placeholder="(chưa có)" />
+          <textarea id="aiMemory" rows={3} value={mem} onChange={(e) => setMem(e.target.value)} className="w-full px-3 py-2 rounded-xl border-2 border-brand-200 bg-slate-50 text-sm" placeholder="(chưa có)" />
         </Field>
 
         <hr />
         <BackupSection />
 
-        <button type="button" onClick={save} className="w-full py-2.5 rounded-xl bg-brand-600 text-white font-bold">
+        <button type="button" onClick={save} className="w-full min-h-12 rounded-2xl clay-brand font-bold">
           Lưu
         </button>
+        {saved && (
+          <p role="status" className="text-center text-sm font-semibold text-go-700">
+            Đã lưu.
+          </p>
+        )}
+    </>
+  );
+
+  if (page) return <div className="card p-4 space-y-3">{body}</div>;
+
+  return (
+    <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center" onClick={() => setShowSettings(false)}>
+      <div
+        role="dialog"
+        aria-label="Cài đặt"
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 space-y-3 max-h-[92dvh] overflow-y-auto"
+      >
+        <div className="flex items-center justify-between">
+          <h2 className="font-bold text-slate-900">Cài đặt AI & giọng nói</h2>
+          <button type="button" aria-label="Đóng" onClick={() => setShowSettings(false)} className="w-11 h-11 grid place-items-center rounded-xl bg-slate-100">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+        {body}
       </div>
     </div>
   );

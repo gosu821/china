@@ -40,7 +40,7 @@ export default function ListenTab() {
   return (
     <div data-testid="listen" className="space-y-3">
       <LevelNote />
-      <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+      <div className="bg-white rounded-2xl p-4 border-2 border-brand-200 shadow-sm space-y-3">
         <div className="flex justify-between text-xs text-slate-500">
           <span>Nghe câu, chọn nghĩa đúng</span>
           <span>
@@ -48,7 +48,7 @@ export default function ListenTab() {
           </span>
         </div>
         <div className="flex gap-2 justify-center">
-          <button type="button" onClick={() => speak(sentence, { rate: settings.rate })} className="w-16 h-16 rounded-full bg-brand-600 text-white flex items-center justify-center" aria-label="Phát câu">
+          <button type="button" onClick={() => speak(sentence, { rate: settings.rate })} className="w-16 h-16 rounded-full clay-brand flex items-center justify-center" aria-label="Phát câu">
             <Volume2 className="w-7 h-7" />
           </button>
           <button type="button" onClick={() => speak(sentence, { rate: 0.6 })} className="w-12 h-12 self-end rounded-full bg-brand-50 text-brand-600 flex items-center justify-center" aria-label="Phát chậm">
@@ -65,7 +65,7 @@ export default function ListenTab() {
                 aria-label={`Đáp án ${i + 1}: ${o.vi}`}
                 data-correct={o.correct ? 'true' : 'false'}
                 onClick={() => choose(i)}
-                className={`w-full text-left text-sm px-3 py-2 rounded-xl border border-slate-200 ${state}`}
+                className={`w-full text-left text-sm px-3 py-2 rounded-xl border-2 border-brand-200 ${state}`}
               >
                 {o.vi}
               </button>
@@ -78,7 +78,7 @@ export default function ListenTab() {
               {q.options[picked].correct ? '✓ Đúng rồi!' : '✗ Chưa đúng.'} Giờ nói theo câu này:
             </p>
             <SayIt target={sentence} size="text-xl" />
-            <button type="button" onClick={next} className="w-full py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold">
+            <button type="button" onClick={next} className="w-full py-2 rounded-xl clay-brand text-sm font-semibold">
               Câu tiếp →
             </button>
           </div>

@@ -53,6 +53,14 @@ const sendText = (text) => {
   fireEvent.click(screen.getByRole('button', { name: 'Gửi' }));
 };
 
+beforeEach(() => {
+  window.location.hash = '#/noi';
+});
+const openStudy = (name) => {
+  fireEvent.click(screen.getByRole('tab', { name: /Bài học/ }));
+  fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${name}`) }));
+};
+
 describe('Speak tab', () => {
   it('opens on the speak tab with a greeting', () => {
     render(<App ai={fakeAi()} words={words} />);
@@ -96,13 +104,32 @@ describe('Speak tab', () => {
     await waitFor(() => expect(hanziOf(pack)).toContain('米饭'));
     expect(hanziOf(pack)).toContain('面条');
     fireEvent.click(within(pack).getByRole('button', { name: /Lưu tất cả/ }));
-    expect(screen.getByRole('tab', { name: /Sổ chữ/ })).toHaveTextContent('2');
+    expect(screen.getByRole('tab', { name: /Bài học/ })).toHaveTextContent('2');
   });
 
-  it('asks to set up AI when no AI is configured', async () => {
+  it('chats with the built-in partner when no API is set up', async () => {
     render(<App words={words} />);
-    sendText('你好');
-    expect(await screen.findByText(/Chưa cài AI/)).toBeInTheDocument();
+    expect(screen.getByText(/Chế độ không cần API/)).toBeInTheDocument();
+    sendText('我喜欢喝茶');
+    const chat = screen.getByTestId('chat');
+    await waitFor(() => expect(hanziOf(chat)).toContain('你喜欢喝什么'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByText(/Chưa cài AI/)).toBeNull();
+  });
+
+  it('teaches a known Vietnamese sentence without an API', async () => {
+    render(<App words={words} />);
+    fireEvent.click(screen.getByRole('button', { name: /Nói Việt/ }));
+    sendText('Tôi muốn uống trà');
+    const card = await screen.findByTestId('teach-card');
+    expect(hanziOf(card).startsWith('我想喝茶')).toBe(true);
+  });
+
+  it('says so when a Vietnamese sentence needs the AI', async () => {
+    render(<App words={words} />);
+    fireEvent.click(screen.getByRole('button', { name: /Nói Việt/ }));
+    sendText('Con mèo nhà hàng xóm trèo cây');
+    expect(await screen.findByText(/Câu này chưa có trong mẫu sẵn/)).toBeInTheDocument();
   });
 
   it('opens the word card when tapping a word in the reply, and can save it', async () => {
@@ -114,7 +141,7 @@ describe('Speak tab', () => {
     const card = await screen.findByTestId('word-card');
     expect(within(card).getByText('cái gì')).toBeInTheDocument();
     fireEvent.click(within(card).getByRole('button', { name: /Lưu vào sổ/ }));
-    expect(screen.getByRole('tab', { name: /Sổ chữ/ })).toHaveTextContent('1');
+    expect(screen.getByRole('tab', { name: /Bài học/ })).toHaveTextContent('1');
   });
 });
 
@@ -132,8 +159,8 @@ describe('HSK level', () => {
 describe('Settings', () => {
   it('fills base URL and model from a preset and keeps a custom API key', async () => {
     render(<App words={words} />);
-    fireEvent.click(screen.getByRole('button', { name: /Cài đặt AI/ }));
-    const dlg = screen.getByRole('dialog');
+    fireEvent.click(screen.getByRole('tab', { name: /Cài đặt/ }));
+    const dlg = screen.getByRole('main');
     fireEvent.change(within(dlg).getByLabelText('Nhà cung cấp'), { target: { value: 'openai' } });
     expect(within(dlg).getByLabelText('Base URL')).toHaveValue('https://api.openai.com/v1');
     fireEvent.change(within(dlg).getByLabelText('Base URL'), { target: { value: 'https://my-agent.example/v1' } });
@@ -154,7 +181,7 @@ describe('Notebook', () => {
       JSON.stringify([{ hanzi: '米饭', pinyin: 'mǐfàn', meaning: 'cơm', box: 0, due: 0, addedAt: 0 }])
     );
     render(<App ai={fakeAi()} words={words} />);
-    fireEvent.click(screen.getByRole('tab', { name: /Sổ chữ/ }));
+    openStudy('Sổ chữ');
     expect(screen.getByText(/1 từ cần ôn/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Bắt đầu ôn/ }));
     fireEvent.click(screen.getByRole('button', { name: /Xem nghĩa/ }));
@@ -245,7 +272,7 @@ describe('AI memory', () => {
   it('lets the learner see and edit the profile in settings', () => {
     localStorage.setItem('hnn:aiMemory', JSON.stringify('Tên An.'));
     render(<App words={words} />);
-    fireEvent.click(screen.getByRole('button', { name: /Cài đặt AI/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Cài đặt/ }));
     const box = screen.getByLabelText('AI nhớ về bạn');
     expect(box).toHaveValue('Tên An.');
     fireEvent.change(box, { target: { value: 'Tên Bình.' } });
@@ -257,7 +284,7 @@ describe('AI memory', () => {
 describe('Backup', () => {
   it('restores pasted backup text from settings', () => {
     render(<App words={words} />);
-    fireEvent.click(screen.getByRole('button', { name: /Cài đặt AI/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Cài đặt/ }));
     const text = JSON.stringify({ app: 'han-ngu-noi', version: 1, data: { notebook: [{ hanzi: '面条', box: 0, due: 0 }] } });
     fireEvent.change(screen.getByLabelText('Dán dữ liệu sao lưu'), { target: { value: text } });
     fireEvent.click(screen.getByRole('button', { name: 'Khôi phục' }));
@@ -267,7 +294,7 @@ describe('Backup', () => {
 
   it('shows an error for bad backup text', () => {
     render(<App words={words} />);
-    fireEvent.click(screen.getByRole('button', { name: /Cài đặt AI/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Cài đặt/ }));
     fireEvent.change(screen.getByLabelText('Dán dữ liệu sao lưu'), { target: { value: 'abc' } });
     fireEvent.click(screen.getByRole('button', { name: 'Khôi phục' }));
     expect(screen.getByText(/không hợp lệ/)).toBeInTheDocument();
@@ -278,7 +305,7 @@ describe('Backup', () => {
     const writes = [];
     Object.assign(navigator, { clipboard: { writeText: async (t) => writes.push(t) } });
     render(<App words={words} />);
-    fireEvent.click(screen.getByRole('button', { name: /Cài đặt AI/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Cài đặt/ }));
     fireEvent.click(screen.getByRole('button', { name: /Copy sao lưu/ }));
     await waitFor(() => expect(writes).toHaveLength(1));
     expect(writes[0]).toContain('han-ngu-noi');
@@ -304,7 +331,7 @@ describe('Install app', () => {
 describe('No sync, data stays on the device', () => {
   it('has no sync or account section in settings', () => {
     render(<App words={words} />);
-    fireEvent.click(screen.getByRole('button', { name: /Cài đặt AI/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Cài đặt/ }));
     expect(screen.queryByText(/Đồng bộ|GitHub|Đăng xuất/)).not.toBeInTheDocument();
   });
 
@@ -376,14 +403,14 @@ describe('Pinyin on every Chinese sentence', () => {
   it('turns on pinyin for everything for learners who still had the old default', () => {
     localStorage.setItem('hnn:settings', JSON.stringify({ pinyinMode: 'new' }));
     render(<App words={words} />);
-    fireEvent.click(screen.getByRole('button', { name: /Cài đặt AI/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Cài đặt/ }));
     expect(screen.getByLabelText('Pinyin')).toHaveValue('all');
   });
 
   it('keeps the learner choice after the switch', () => {
     localStorage.setItem('hnn:settings', JSON.stringify({ pinyinMode: 'none', pinyinV2: true }));
     render(<App words={words} />);
-    fireEvent.click(screen.getByRole('button', { name: /Cài đặt AI/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Cài đặt/ }));
     expect(screen.getByLabelText('Pinyin')).toHaveValue('none');
   });
 });
@@ -391,7 +418,7 @@ describe('Pinyin on every Chinese sentence', () => {
 describe('Long listen option', () => {
   it('has a long listen switch with a silence time in settings, off by default', () => {
     render(<App words={words} />);
-    fireEvent.click(screen.getByRole('button', { name: /Cài đặt AI/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Cài đặt/ }));
     const box = screen.getByLabelText(/Nghe lâu hơn/);
     expect(box).not.toBeChecked();
     fireEvent.click(box);

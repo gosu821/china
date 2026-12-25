@@ -60,7 +60,7 @@ export default function BackupSection() {
       <label htmlFor="backupText" className="block text-xs font-semibold text-slate-700">
         Dán dữ liệu sao lưu
       </label>
-      <textarea id="backupText" rows={2} value={text} onChange={(e) => setText(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs" />
+      <textarea id="backupText" rows={2} value={text} onChange={(e) => setText(e.target.value)} className="w-full px-3 py-2 rounded-xl border-2 border-brand-200 bg-slate-50 text-xs" />
       <div className="grid grid-cols-2 gap-2">
         <button type="button" onClick={() => restore(text)} disabled={!text.trim()} className="py-2 rounded-xl bg-brand-800 disabled:bg-slate-300 text-white text-xs font-semibold">
           Khôi phục

@@ -26,7 +26,7 @@ export default function ReadTab() {
         <LevelNote />
         <p className="text-xs text-slate-500">{texts.length} bài khóa HSK {lv}. Chạm để đọc, chạm chữ để học, bấm 🎤 để đọc to.</p>
         {texts.map((t, i) => (
-          <button key={i} type="button" onClick={() => setOpenIdx(i)} className="w-full text-left bg-white rounded-xl border border-slate-200 px-3 py-2">
+          <button key={i} type="button" onClick={() => setOpenIdx(i)} className="w-full text-left bg-white rounded-xl border-2 border-brand-200 px-3 py-2">
             <span className="text-[10px] text-slate-400 block">Bài {t.lesson}</span>
             <span className="text-sm" style={{ fontFamily: '"Noto Sans SC",sans-serif' }}>
               {t.title}
@@ -53,7 +53,7 @@ export default function ReadTab() {
           </button>
         </div>
       </div>
-      <div className="bg-white rounded-2xl p-3 border border-slate-200 space-y-2">
+      <div className="bg-white rounded-2xl p-3 border-2 border-brand-200 space-y-2">
         <h2 className="font-bold text-slate-900" style={{ fontFamily: '"Noto Sans SC",sans-serif' }}>
           {t.title}
         </h2>
