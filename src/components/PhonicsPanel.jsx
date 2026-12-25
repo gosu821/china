@@ -24,7 +24,7 @@ export default function PhonicsPanel() {
     <div className="space-y-3">
       <div className="grid grid-cols-4 gap-2">
         {TONES.map(([py, han, note]) => (
-          <button key={py} type="button" onClick={() => say(han)} className="bg-white border border-slate-200 rounded-xl p-2 text-center">
+          <button key={py} type="button" onClick={() => say(han)} className="bg-white border-2 border-brand-200 rounded-xl p-2 text-center">
             <span className="block text-xl text-brand-600">{py}</span>
             <span className="block text-[10px] text-slate-500 leading-tight">{note}</span>
           </button>
@@ -64,7 +64,7 @@ export default function PhonicsPanel() {
                   setPick(s.syllable);
                   say(s.examples[0].hanzi);
                 }}
-                className={`px-2.5 py-1.5 rounded-lg border text-sm ${s.syllable === pick ? 'bg-brand-600 text-white border-brand-600' : 'bg-white border-slate-200'}`}
+                className={`px-2.5 py-1.5 rounded-lg border text-sm ${s.syllable === pick ? 'clay-brand border-brand-600' : 'bg-white border-slate-200'}`}
               >
                 {s.syllable}
               </button>

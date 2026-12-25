@@ -10,9 +10,15 @@ const words = [
 ];
 const hanziOf = (el) => Array.from(el.textContent).filter((c) => /\p{Script=Han}/u.test(c)).join('');
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+  localStorage.clear();
+  window.location.hash = '';
+});
 
-const open = (name) => fireEvent.click(screen.getByRole('tab', { name: new RegExp(name) }));
+const open = (name) => {
+  fireEvent.click(screen.getByRole('tab', { name: /Bài học/ }));
+  fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${name}`) }));
+};
 
 describe('Vocab tab', () => {
   it('shows flashcards of the level and moves to the next word', async () => {

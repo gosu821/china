@@ -26,6 +26,14 @@ App PWA học tiếng Trung **qua nói chuyện**. Học chữ ngay lúc nói. D
 
 **Cấp độ:** HSK 1–9 hoặc **Tự do** (nói như với người bản xứ). Giáo trình có sẵn HSK 1–4 (1.831 từ). Từ cấp 5 trở lên, AI lo phần từ vựng.
 
+## Giao diện
+
+Bốn mục dưới đáy: **Hôm nay** (chuỗi ngày học, việc cần làm), **Bài học** (Sổ chữ, Từ vựng, Nghe, Đọc, Quiz), **Nói với AI**, **Cài đặt**.
+
+## Trò chuyện không cần API
+
+Chưa cài AI vẫn nói chuyện được: app trả lời theo mẫu sẵn theo chủ đề, chạy ngay trong máy. Chế độ này không sửa lỗi, và chỉ dịch được một số câu tiếng Việt thông dụng. Cài AI để trò chuyện tự do.
+
 ## Kiểm tra câu trước khi gửi
 
 Nói xong, câu chưa gửi ngay. App hiện lại câu kèm pinyin để bạn kiểm tra: sửa trong ô, nói lại, bỏ, hoặc bấm gửi.

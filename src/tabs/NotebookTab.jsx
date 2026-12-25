@@ -1,3 +1,4 @@
+import { markDay } from '../lib/streak';
 import React, { useMemo, useState } from 'react';
 import { Volume2, Trash2 } from 'lucide-react';
 import { useApp } from '../state';
@@ -17,6 +18,7 @@ export default function NotebookTab() {
 
   const grade = (good) => {
     setNotebook((nb) => nb.map((c) => (c.hanzi === current.hanzi ? review(c, good, Date.now()) : c)));
+    markDay();
     setRevealed(false);
   };
 
@@ -25,13 +27,13 @@ export default function NotebookTab() {
 
   return (
     <div className="space-y-3">
-      <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center justify-between">
+      <div className="bg-white rounded-2xl p-4 border-2 border-brand-200 shadow-sm flex items-center justify-between">
         <div>
           <p className="text-sm font-bold text-slate-900">{due.length} từ cần ôn</p>
           <p className="text-xs text-slate-500">Tổng {notebook.length} từ trong sổ</p>
         </div>
         {!reviewing && due.length > 0 && (
-          <button type="button" onClick={() => setReviewing(true)} className="px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-bold">
+          <button type="button" onClick={() => setReviewing(true)} className="px-4 py-2 rounded-xl clay-brand text-sm font-bold">
             Bắt đầu ôn
           </button>
         )}
@@ -45,7 +47,7 @@ export default function NotebookTab() {
       {reviewing && !current && <p className="text-center text-sm text-emerald-700 py-6">🎉 Ôn xong hôm nay!</p>}
 
       {current && (
-        <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3 text-center">
+        <div className="bg-white rounded-2xl p-4 border-2 border-brand-200 shadow-sm space-y-3 text-center">
           <p className="text-xs text-slate-500">Nhìn chữ, nói to từ này rồi xem nghĩa</p>
           <SayIt target={current.hanzi} size="text-4xl" />
           {current.example && <PinyinText text={current.example} className="text-sm text-slate-600" />}
@@ -92,7 +94,7 @@ export default function NotebookTab() {
           )}
           <div className="space-y-1.5">
             {list.map((n) => (
-              <div key={n.hanzi} className="bg-white rounded-xl border border-slate-200 px-3 py-2 flex items-center gap-2">
+              <div key={n.hanzi} className="bg-white rounded-xl border-2 border-brand-200 px-3 py-2 flex items-center gap-2">
                 <button type="button" onClick={() => openWord({ text: n.hanzi, entry: n })} className="flex-1 text-left min-w-0">
                   <span className="text-lg" style={{ fontFamily: '"Noto Sans SC",sans-serif' }}>
                     {n.hanzi}

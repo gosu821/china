@@ -44,7 +44,7 @@ export default function InstallButton() {
 
   return (
     <>
-      <button type="button" onClick={click} aria-label="Cài app" className="px-2 py-1.5 rounded-lg bg-brand-600 text-white text-[11px] font-semibold flex items-center gap-1">
+      <button type="button" onClick={click} aria-label="Cài app" className="px-2 py-1.5 rounded-lg clay-brand text-[11px] font-semibold flex items-center gap-1">
         <Download className="w-3.5 h-3.5" /> Cài app
       </button>
       {iosHint && (

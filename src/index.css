@@ -22,6 +22,43 @@ rt {
   line-height: 1;
 }
 
+/* Look shared with the English app: thick-bordered cards and buttons that sink when pressed. */
+@layer components {
+  .card {
+    @apply bg-white border-2 border-brand-200 rounded-3xl;
+    box-shadow: 0 4px 0 #b4c0f5;
+  }
+  .clay-brand {
+    @apply bg-brand-600 text-white;
+    box-shadow: 0 4px 0 #3730a3;
+  }
+  .clay-speak {
+    background-color: #fb923c;
+    color: #3b1502;
+    box-shadow: 0 4px 0 #c2570c;
+  }
+  .clay-brand:disabled,
+  .clay-speak:disabled {
+    opacity: 0.5;
+  }
+  .clay-brand:active:not(:disabled),
+  .clay-speak:active:not(:disabled),
+  button.card:active {
+    transform: translateY(4px);
+    box-shadow: none;
+  }
+}
+
+.screen {
+  animation: screen-in 220ms ease-out;
+}
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
 @layer base {
   button:not(:disabled),
   select,

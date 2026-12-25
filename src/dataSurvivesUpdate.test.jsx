@@ -23,7 +23,8 @@ describe('data survives an app update', () => {
       if (k === 'settings') expect(read(k)).toMatchObject(v);
       else expect(read(k)).toEqual(v);
     }
-    fireEvent.click(screen.getByRole('tab', { name: /Sổ chữ/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Bài học/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Sổ chữ/ }));
     expect(screen.getByText('米饭')).toBeInTheDocument();
   });
 });

@@ -61,7 +61,7 @@ export default function SayIt({ target, onScored, size = 'text-2xl', compact = f
       {mic.partial && <p className="text-xs text-slate-500">Đang nghe: {mic.partial}</p>}
       {mic.error && <p className="text-xs text-red-600">{mic.error}</p>}
       {result && (
-        <div className="flex items-center justify-between text-xs bg-slate-50 rounded-lg px-2 py-1.5 border border-slate-200">
+        <div className="flex items-center justify-between text-xs bg-slate-50 rounded-lg px-2 py-1.5 border-2 border-brand-200">
           <span className="flex-1 min-w-0 flex items-end gap-1 text-slate-600">
             Bạn nói: {heard ? <PinyinText text={heard} className="text-base text-slate-900" pyClass="text-brand-600" /> : '(không nghe rõ)'}
           </span>

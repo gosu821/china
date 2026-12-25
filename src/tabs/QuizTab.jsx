@@ -1,3 +1,4 @@
+import { markDay } from '../lib/streak';
 import React, { useMemo } from 'react';
 import { useApp } from '../state';
 import { usePersistentState } from '../lib/usePersistentState';
@@ -29,6 +30,7 @@ export default function QuizTab() {
   const choose = (o) => {
     if (picked) return;
     setProg((p) => ({ ...p, answers: { ...(p.answers || {}), [key]: o } }));
+    markDay();
   };
   const nextQ = () => setProg((p) => ({ ...p, idx: (p.idx || 0) + 1 }));
   const restart = () => setProg({ idx: 0, answers: {} });
@@ -49,11 +51,11 @@ export default function QuizTab() {
           </button>
         </span>
       </div>
-      <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+      <div className="bg-white rounded-2xl p-4 border-2 border-brand-200 shadow-sm space-y-3">
         <PinyinText text={it.q.replace(/_{2,}/, picked ? `【${picked}】` : '（ ？ ）')} className="text-xl leading-relaxed" />
         <div className="grid grid-cols-2 gap-2">
           {it.options.map((o) => {
-            const state = !picked ? 'bg-slate-50' : o === it.answer ? 'bg-emerald-100 border-emerald-400' : o === picked ? 'bg-brand-100 border-brand-400' : 'opacity-50';
+            const state = !picked ? 'bg-slate-50' : o === it.answer ? 'bg-emerald-100 border-emerald-400' : o === picked ? 'bg-red-100 border-red-400' : 'opacity-50';
             return (
               <button
                 key={o}
@@ -61,7 +63,7 @@ export default function QuizTab() {
                 aria-label={`Chọn ${o}`}
                 data-correct={o === it.answer ? 'true' : 'false'}
                 onClick={() => choose(o)}
-                className={`py-2 rounded-xl border border-slate-200 text-lg ${state}`}
+                className={`py-2 rounded-xl border-2 border-brand-200 text-lg ${state}`}
                 style={{ fontFamily: '"Noto Sans SC",sans-serif' }}
               >
                 {o}
@@ -71,11 +73,11 @@ export default function QuizTab() {
         </div>
         {picked && (
           <div className="space-y-2 border-t border-slate-100 pt-3">
-            <p className={`text-sm font-bold ${picked === it.answer ? 'text-emerald-700' : 'text-brand-600'}`}>
+            <p className={`text-sm font-bold ${picked === it.answer ? 'text-emerald-700' : 'text-red-600'}`}>
               {picked === it.answer ? '✓ Đúng!' : `✗ Đáp án: ${it.answer}`} Đọc to cả câu:
             </p>
             <SayIt target={full} size="text-lg" />
-            <button type="button" onClick={nextQ} className="w-full py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold">
+            <button type="button" onClick={nextQ} className="w-full py-2 rounded-xl clay-brand text-sm font-semibold">
               Câu tiếp →
             </button>
           </div>
