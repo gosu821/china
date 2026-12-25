@@ -40,7 +40,7 @@ export default function ListenTab() {
   return (
     <div data-testid="listen" className="space-y-3">
       <LevelNote />
-      <div className="bg-white rounded-2xl p-4 border-2 border-brand-200 shadow-sm space-y-3">
+      <div className="bg-card rounded-2xl p-4 border-2 border-brand-200 shadow-sm space-y-3">
         <div className="flex justify-between text-xs text-slate-500">
           <span>Nghe câu, chọn nghĩa đúng</span>
           <span>

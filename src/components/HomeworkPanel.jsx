@@ -17,7 +17,7 @@ function Task({ task, index, onScore }) {
   const [reveal, setReveal] = useState(false);
   const hidden = task.type !== 'repeat' && !reveal;
   return (
-    <div data-testid={`task-${task.type}`} className={`rounded-2xl p-3 border space-y-2 ${task.done ? 'bg-emerald-50/60 border-emerald-200' : 'bg-white border-slate-200'}`}>
+    <div data-testid={`task-${task.type}`} className={`rounded-2xl p-3 border space-y-2 ${task.done ? 'bg-emerald-50/60 border-emerald-200' : 'bg-card border-slate-200'}`}>
       <div className="flex items-center justify-between text-[11px]">
         <span className="font-bold text-slate-700">
           {index + 1}. {TYPE_LABEL[task.type]}
@@ -69,7 +69,7 @@ export default function HomeworkPanel({ hw, assigning, error, online, onAssign, 
   const p = progress(hw);
   return (
     <div data-testid="homework" className="space-y-2.5">
-      <div className="bg-white rounded-2xl p-3 border-2 border-brand-200 flex items-center gap-3">
+      <div className="bg-card rounded-2xl p-3 border-2 border-brand-200 flex items-center gap-3">
         <div className="flex-1 min-w-0">
           <p className="text-sm font-bold text-slate-900 truncate">{hw ? hw.title : 'Bài tập về nhà'}</p>
           <p className="text-[11px] text-slate-500">

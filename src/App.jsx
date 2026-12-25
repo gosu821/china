@@ -12,6 +12,7 @@ import SettingsModal from './components/SettingsModal';
 import InstallButton from './components/InstallButton';
 import Today from './screens/Today';
 import Lessons from './screens/Lessons';
+import TalkPicker from './screens/TalkPicker';
 import { STUDY } from './screens/study';
 
 const VocabTab = lazy(() => import('./tabs/VocabTab'));
@@ -34,6 +35,8 @@ function Shell() {
   const root = NAV.some((n) => n.id === first) ? first : '';
   const study = root === 'bai' ? STUDY.find((x) => x.id === second) : undefined;
   const Study = study && STUDY_SCREENS[study.id];
+  const talking = root === 'noi' && (second === 'chat' || second === 'bai-tap');
+  const back = study ? { label: 'Quay lại Bài học', to: 'bai' } : talking ? { label: 'Quay lại', to: 'noi' } : null;
   const dueCount = useMemo(() => dueCards(notebook, Date.now()).length, [notebook]);
   const title = study?.name || { '': 'Hán Ngữ Nói', bai: 'Bài học', noi: 'Nói với AI', 'cai-dat': 'Cài đặt' }[root];
 
@@ -54,8 +57,8 @@ function Shell() {
   return (
     <div className="min-h-[100dvh] max-w-md mx-auto flex flex-col bg-brand-50">
       <header className="relative px-4 pt-[calc(env(safe-area-inset-top)+12px)] pb-1 flex items-center gap-2 min-h-[68px]">
-        {study && (
-          <button type="button" aria-label="Quay lại Bài học" onClick={() => go('bai')} className="-ml-2 w-11 h-11 shrink-0 grid place-items-center rounded-2xl">
+        {back && (
+          <button type="button" aria-label={back.label} onClick={() => go(back.to)} className="-ml-2 w-11 h-11 shrink-0 grid place-items-center rounded-2xl">
             <ArrowLeft className="w-6 h-6" />
           </button>
         )}
@@ -70,7 +73,7 @@ function Shell() {
             aria-label="Cấp độ"
             value={String(level)}
             onChange={(e) => setLevel(e.target.value === 'free' ? 'free' : Number(e.target.value))}
-            className="h-11 bg-white text-brand-800 text-xs font-semibold rounded-full px-3 border-2 border-brand-200"
+            className="h-11 bg-card text-brand-800 text-xs font-semibold rounded-full px-3 border-2 border-brand-200"
           >
             {LEVELS.map((l) => (
               <option key={l} value={String(l)} className="text-slate-900">
@@ -81,17 +84,18 @@ function Shell() {
         )}
       </header>
 
-      <main key={`${root}/${study?.id || ''}`} className="screen flex-1 p-4 pt-2 pb-[5.5rem]">
+      <main key={`${root}/${study?.id || second || ''}`} className="screen flex-1 p-4 pt-2 pb-[5.5rem]">
         <Suspense fallback={<p className="text-center text-sm text-slate-400 py-10">Đang tải...</p>}>
           {root === '' && <Today />}
-          {root === 'noi' && <SpeakTab />}
+          {root === 'noi' && !talking && <TalkPicker />}
+          {talking && <SpeakTab homework={second === 'bai-tap'} />}
           {root === 'bai' && !study && <Lessons dueCount={dueCount} />}
           {Study && <Study />}
           {root === 'cai-dat' && <SettingsModal page />}
         </Suspense>
       </main>
 
-      <nav role="tablist" aria-label="Chính" className="fixed bottom-0 inset-x-0 z-30 max-w-md mx-auto bg-white border-t-2 border-brand-200 grid grid-cols-4 pb-[env(safe-area-inset-bottom)]">
+      <nav role="tablist" aria-label="Chính" className="fixed bottom-0 inset-x-0 z-30 max-w-md mx-auto bg-card border-t-2 border-brand-200 grid grid-cols-4 pb-[env(safe-area-inset-bottom)]">
         {NAV.map(({ id, label, icon: Icon }) => {
           const active = root === id;
           return (

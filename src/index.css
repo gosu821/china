@@ -2,6 +2,133 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  color-scheme: light;
+  --brand-50: 238 242 255;
+  --brand-100: 224 231 255;
+  --brand-200: 199 210 254;
+  --brand-300: 165 180 252;
+  --brand-400: 129 140 248;
+  --brand-500: 99 102 241;
+  --brand-600: 79 70 229;
+  --brand-700: 67 56 202;
+  --brand-800: 55 48 163;
+  --brand-900: 49 46 129;
+  --speak-50: 255 247 237;
+  --speak-100: 255 237 213;
+  --speak-200: 254 215 170;
+  --speak-400: 251 146 60;
+  --speak-700: 194 87 12;
+  --speak-800: 154 52 18;
+  --go-50: 240 253 244;
+  --go-600: 21 128 61;
+  --go-700: 22 101 52;
+  --slate-50: 248 250 252;
+  --slate-100: 241 245 249;
+  --slate-200: 226 232 240;
+  --slate-300: 203 213 225;
+  --slate-400: 148 163 184;
+  --slate-500: 100 116 139;
+  --slate-600: 71 85 105;
+  --slate-700: 51 65 85;
+  --slate-800: 30 41 59;
+  --slate-900: 15 23 42;
+  --red-50: 254 242 242;
+  --red-100: 254 226 226;
+  --red-200: 254 202 202;
+  --red-400: 248 113 113;
+  --red-600: 220 38 38;
+  --red-700: 185 28 28;
+  --amber-50: 255 251 235;
+  --amber-100: 254 243 199;
+  --amber-200: 253 230 138;
+  --amber-300: 252 211 77;
+  --amber-600: 217 119 6;
+  --amber-700: 180 83 9;
+  --amber-800: 146 64 14;
+  --amber-900: 120 53 15;
+  --emerald-50: 236 253 245;
+  --emerald-100: 209 250 229;
+  --emerald-200: 167 243 208;
+  --emerald-400: 52 211 153;
+  --emerald-600: 5 150 105;
+  --emerald-700: 4 120 87;
+  --emerald-800: 6 95 70;
+  --sky-50: 240 249 255;
+  --sky-100: 224 242 254;
+  --sky-200: 186 230 253;
+  --sky-600: 2 132 199;
+  --sky-700: 3 105 161;
+  --sky-800: 7 89 133;
+  --surface-0: 255 255 255;
+  --edge: #b4c0f5;
+  --edge-soft: rgba(49, 46, 129, 0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --brand-50: 18 17 42;
+    --brand-100: 44 42 98;
+    --brand-200: 59 56 115;
+    --brand-300: 79 75 150;
+    --brand-400: 129 140 248;
+    --brand-500: 139 147 251;
+    --brand-600: 91 85 232;
+    --brand-700: 195 203 255;
+    --brand-800: 215 220 255;
+    --brand-900: 238 239 255;
+    --speak-50: 46 31 20;
+    --speak-100: 59 38 24;
+    --speak-200: 90 52 24;
+    --speak-400: 251 146 60;
+    --speak-700: 168 74 8;
+    --speak-800: 253 196 141;
+    --go-50: 23 63 42;
+    --go-600: 21 128 61;
+    --go-700: 165 243 193;
+    --slate-50: 37 35 76;
+    --slate-100: 43 41 88;
+    --slate-200: 59 56 115;
+    --slate-300: 86 83 138;
+    --slate-400: 146 150 190;
+    --slate-500: 169 172 210;
+    --slate-600: 182 185 220;
+    --slate-700: 213 215 240;
+    --slate-800: 230 231 250;
+    --slate-900: 244 244 255;
+    --red-50: 63 26 36;
+    --red-100: 74 28 38;
+    --red-200: 127 42 54;
+    --red-400: 248 113 113;
+    --red-600: 239 68 68;
+    --red-700: 252 165 165;
+    --amber-50: 51 41 15;
+    --amber-100: 68 53 15;
+    --amber-200: 107 83 21;
+    --amber-300: 138 106 20;
+    --amber-600: 251 191 36;
+    --amber-700: 252 211 77;
+    --amber-800: 253 230 138;
+    --amber-900: 254 243 199;
+    --emerald-50: 15 51 39;
+    --emerald-100: 20 67 47;
+    --emerald-200: 28 94 67;
+    --emerald-400: 52 211 153;
+    --emerald-600: 16 185 129;
+    --emerald-700: 110 231 183;
+    --emerald-800: 167 243 208;
+    --sky-50: 15 44 64;
+    --sky-100: 18 58 85;
+    --sky-200: 28 85 120;
+    --sky-600: 2 132 199;
+    --sky-700: 125 211 252;
+    --sky-800: 186 230 253;
+    --surface-0: 30 28 64;
+    --edge: #0b0a1d;
+    --edge-soft: rgba(0, 0, 0, 0.4);
+  }
+}
+
 html,
 body {
   -webkit-tap-highlight-color: transparent;
@@ -25,8 +152,15 @@ rt {
 /* Look shared with the English app: thick-bordered cards and buttons that sink when pressed. */
 @layer components {
   .card {
-    @apply bg-white border-2 border-brand-200 rounded-3xl;
-    box-shadow: 0 4px 0 #b4c0f5;
+    @apply bg-card border-2 border-brand-200 rounded-3xl;
+    box-shadow: 0 4px 0 var(--edge);
+  }
+  /* Pill tabs, as on a lesson in the English app. */
+  .pill {
+    @apply min-h-11 rounded-full px-4 text-sm font-semibold text-slate-500 whitespace-nowrap;
+  }
+  .pill-on {
+    @apply bg-brand-600 text-white;
   }
   .clay-brand {
     @apply bg-brand-600 text-white;
@@ -46,6 +180,37 @@ rt {
   button.card:active {
     transform: translateY(4px);
     box-shadow: none;
+  }
+}
+
+/* Talking: the mic ring, the sound bars and the "thinking" dots. */
+.pulse {
+  animation: pulse-ring 1.3s ease-out infinite;
+}
+@keyframes pulse-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  to {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+.wave {
+  animation: wave 0.7s ease-in-out infinite alternate;
+}
+@keyframes wave {
+  from {
+    transform: scaleY(0.15);
+  }
+}
+.dot {
+  animation: dot 0.7s ease-in-out infinite alternate;
+}
+@keyframes dot {
+  to {
+    transform: translateY(-6px);
   }
 }
 
@@ -86,5 +251,13 @@ rt {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Indigo stays dark enough for buttons, so pinyin and links need a lighter shade on dark. */
+@media (prefers-color-scheme: dark) {
+  rt,
+  .text-brand-600 {
+    color: #a5b4fc !important;
   }
 }

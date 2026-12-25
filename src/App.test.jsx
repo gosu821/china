@@ -54,7 +54,7 @@ const sendText = (text) => {
 };
 
 beforeEach(() => {
-  window.location.hash = '#/noi';
+  window.location.hash = '#/noi/chat';
 });
 const openStudy = (name) => {
   fireEvent.click(screen.getByRole('tab', { name: /Bài học/ }));

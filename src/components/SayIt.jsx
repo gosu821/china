@@ -52,7 +52,7 @@ export default function SayIt({ target, onScored, size = 'text-2xl', compact = f
           type="button"
           onClick={() => mic.toggle('zh-CN')}
           className={`flex-1 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 ${
-            mic.listening ? 'bg-red-600 text-white animate-pulse' : 'bg-brand-800 text-white'
+            mic.listening ? 'bg-red-600 text-white animate-pulse' : 'bg-brand-600 text-white'
           }`}
         >
           <Mic className="w-4 h-4" /> {mic.listening ? 'Đang nghe... (chạm để dừng)' : hideTarget ? 'Nói câu trả lời' : 'Đọc lại để chấm'}
