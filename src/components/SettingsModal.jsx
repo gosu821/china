@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { X, RefreshCw, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useApp, DEFAULT_SETTINGS } from '../state';
-import { PRESETS, listModels, chatCompletion } from '../lib/aiClient';
+import { PRESETS, listModelDetails, chatCompletion } from '../lib/aiClient';
 import BackupSection from './BackupSection';
 
 const Field = ({ label, id, children, hint }) => (
@@ -17,10 +17,11 @@ const Field = ({ label, id, children, hint }) => (
 const inputCls = 'w-full h-10 px-3 rounded-xl border-2 border-brand-200 bg-slate-50 text-sm focus:outline-none focus:border-brand-500';
 
 export default function SettingsModal({ page = false }) {
-  const { settings, setSettings, setShowSettings, aiMemory, setAiMemory } = useApp();
+  const { settings, setSettings, setShowSettings, aiMemory, setAiMemory, aiSessionId } = useApp();
   const [d, setD] = useState({ ...DEFAULT_SETTINGS, ...settings });
   const [mem, setMem] = useState(aiMemory || '');
   const [models, setModels] = useState([]);
+  const [modelFilter, setModelFilter] = useState('');
   const [status, setStatus] = useState(null); // {ok, msg}
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -39,6 +40,7 @@ export default function SettingsModal({ page = false }) {
       sttModel: p.sttModel ?? prev.sttModel
     }));
     setModels([]);
+    setModelFilter('');
     setStatus(null);
   };
 
@@ -46,9 +48,9 @@ export default function SettingsModal({ page = false }) {
     setBusy(true);
     setStatus(null);
     try {
-      const ids = await listModels({ baseUrl: d.baseUrl, apiKey: d.apiKey });
-      setModels(ids);
-      setStatus({ ok: true, msg: `Tìm thấy ${ids.length} model` });
+      const list = await listModelDetails({ baseUrl: d.baseUrl, apiKey: d.apiKey });
+      setModels(list);
+      setStatus({ ok: true, msg: `Tìm thấy ${list.length} model` });
     } catch (e) {
       setStatus({ ok: false, msg: e.message.includes('Failed to fetch') ? 'Không kết nối được (sai URL hoặc nhà cung cấp chặn gọi từ trình duyệt - CORS)' : e.message });
     } finally {
@@ -64,6 +66,7 @@ export default function SettingsModal({ page = false }) {
         baseUrl: d.baseUrl,
         apiKey: d.apiKey,
         model: d.model,
+        sessionId: aiSessionId,
         messages: [{ role: 'user', content: 'Trả lời đúng 2 chữ: 你好' }]
       });
       setStatus({ ok: true, msg: `Kết nối tốt. AI trả lời: ${out.slice(0, 40)}` });
@@ -81,10 +84,15 @@ export default function SettingsModal({ page = false }) {
     if (page) setSaved(true);
   };
 
+  const q = modelFilter.trim().toLowerCase();
+  const filteredModels = q ? models.filter((m) => `${m.id} ${m.name || ''}`.toLowerCase().includes(q)) : models;
+  const modelLabel = (m) =>
+    `${m.name && m.name !== m.id ? `${m.name} — ${m.id}` : m.id}${m.id.endsWith(':free') ? ' (miễn phí)' : ''}`;
+
   const body = (
     <>
         <p className="text-[11px] text-slate-500 bg-slate-50 rounded-lg p-2">
-          Dùng được mọi AI theo chuẩn OpenAI (<code>/chat/completions</code>): OpenAI, Groq, Gemini, OpenRouter, DeepSeek, Ollama,
+          Dùng được mọi AI theo chuẩn OpenAI (<code>/chat/completions</code>): Command Code, OpenAI, Groq, Gemini, OpenRouter, DeepSeek, Ollama,
           hoặc AI agent riêng của bạn. Key chỉ lưu trên máy này.
         </p>
 
@@ -107,17 +115,23 @@ export default function SettingsModal({ page = false }) {
             ))}
           </select>
         </Field>
-        <Field label="Base URL" id="baseUrl" hint="Ví dụ: https://api.openai.com/v1 — app tự gọi {Base URL}/chat/completions">
+        {d.preset === 'commandcode' && (
+          <p className="text-[11px] text-slate-500 bg-slate-50 rounded-lg p-2">
+            Command Code: dán API key tạo trong Studio. App tự gửi <code>CommandCode-Session-Id</code> cho từng cuộc trò chuyện
+            (bấm “Mới” để tạo mã mới) và tự dùng <code>/messages</code> cho model Claude.
+          </p>
+        )}
+        <Field label="Base URL" id="baseUrl" hint="Ví dụ: https://api.commandcode.ai/provider/v1 — app tự gọi {Base URL}/chat/completions">
           <input id="baseUrl" className={inputCls} value={d.baseUrl} onChange={(e) => set('baseUrl', e.target.value)} placeholder="https://.../v1" />
         </Field>
-        <Field label="API Key" id="apiKey" hint="Để trống nếu chạy AI trên máy (Ollama) hoặc proxy không cần key.">
+        <Field label="API Key" id="apiKey" hint="Key chỉ lưu trên máy này. Để trống nếu chạy AI trên máy (Ollama) hoặc proxy không cần key.">
           <input id="apiKey" type="password" autoComplete="off" className={inputCls} value={d.apiKey} onChange={(e) => set('apiKey', e.target.value)} placeholder="sk-..." />
         </Field>
-        <Field label="Model" id="model">
+        <Field label="Model" id="model" hint="Gõ tên model, hoặc bấm “Tải danh sách model” rồi chọn. Model Claude của Command Code tự dùng /messages.">
           <input id="model" list="model-list" className={inputCls} value={d.model} onChange={(e) => set('model', e.target.value)} placeholder="tên model" />
           <datalist id="model-list">
             {models.map((m) => (
-              <option key={m} value={m} />
+              <option key={m.id} value={m.id} />
             ))}
           </datalist>
         </Field>
@@ -129,6 +143,30 @@ export default function SettingsModal({ page = false }) {
             {busy && <RefreshCw className="w-3 h-3 animate-spin" />} Kiểm tra kết nối
           </button>
         </div>
+        {models.length > 0 && (
+          <div className="space-y-1.5 rounded-xl border-2 border-brand-200 bg-slate-50 p-2">
+            <input
+              aria-label="Lọc model"
+              className="w-full h-9 px-3 rounded-lg border border-brand-200 bg-card text-sm focus:outline-none focus:border-brand-500"
+              placeholder={`Lọc ${models.length} model...`}
+              value={modelFilter}
+              onChange={(e) => setModelFilter(e.target.value)}
+            />
+            <select
+              aria-label="Chọn model từ danh sách"
+              className={inputCls}
+              value={filteredModels.some((m) => m.id === d.model) ? d.model : ''}
+              onChange={(e) => e.target.value && set('model', e.target.value)}
+            >
+              <option value="">Chọn model ({filteredModels.length}/{models.length})</option>
+              {filteredModels.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {modelLabel(m)}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
         {status && (
           <p className={`text-xs flex items-start gap-1 ${status.ok ? 'text-emerald-700' : 'text-red-600'}`}>
             {status.ok ? <CheckCircle2 className="w-3.5 h-3.5 shrink-0" /> : <AlertCircle className="w-3.5 h-3.5 shrink-0" />} {status.msg}

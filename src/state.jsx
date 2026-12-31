@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
 import { usePersistentState } from './lib/usePersistentState';
-import { chatCompletion, parseAiJson, PRESETS, FREE_AI } from './lib/aiClient';
+import { chatCompletion, parseAiJson, PRESETS, FREE_AI, newSessionId } from './lib/aiClient';
 import { buildDict, newCharsIn, vocabUpTo } from './lib/vocab';
 import { addWord } from './lib/srs';
 
@@ -61,6 +61,9 @@ export function AppProvider({ children, ai, words: wordsOverride }) {
     if (!settingsRaw?.pinyinV2) setSettings((p) => ({ ...p, pinyinMode: 'all', pinyinV2: true }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const initialSessionId = useMemo(newSessionId, []);
+  const [aiSessionId, setAiSessionId] = usePersistentState('aiSessionId', initialSessionId);
+  const newAiSession = useCallback(() => setAiSessionId(newSessionId()), [setAiSessionId]);
   const [level, setLevel] = usePersistentState('level', 1);
   const [notebook, setNotebook] = usePersistentState('notebook', []);
   const [extraEntries, setExtraEntries] = usePersistentState('extraEntries', []);
@@ -128,10 +131,11 @@ export function AppProvider({ children, ai, words: wordsOverride }) {
         baseUrl: settings.baseUrl,
         apiKey: settings.apiKey,
         model: settings.model,
+        sessionId: aiSessionId,
         messages
       });
     },
-    [ai, settings]
+    [ai, settings, aiSessionId]
   );
 
   const askJson = useCallback(async (messages) => {
@@ -151,6 +155,8 @@ export function AppProvider({ children, ai, words: wordsOverride }) {
     askFreeJson,
     settings,
     setSettings,
+    aiSessionId,
+    newAiSession,
     level,
     setLevel,
     notebook,
