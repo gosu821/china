@@ -226,7 +226,7 @@ function Message({ m, isLast, onSuggestion }) {
 
 export default function SpeakTab({ homework = false }) {
   const app = useApp();
-  const { settings, level, savedWords, knownSample, askJson, addEntries, topicPacks, setTopicPacks, setShowSettings, aiReady, freeAi, askFreeJson, aiMemory, setAiMemory, memoryAt, setMemoryAt } = app;
+  const { settings, level, savedWords, knownSample, askJson, addEntries, topicPacks, setTopicPacks, setShowSettings, aiReady, freeAi, askFreeJson, aiMemory, setAiMemory, memoryAt, setMemoryAt, newAiSession } = app;
   const [messages, setMessages] = usePersistentState('chat', [GREETING]);
   const [mode, setMode] = useState('zh'); // zh | vi
   const [input, setInput] = useState('');
@@ -412,6 +412,7 @@ export default function SpeakTab({ homework = false }) {
     setMemoryAt(0);
     setTeach(null);
     setTopic('');
+    newAiSession();
   };
 
   const pickTopic = (t) => {

@@ -175,6 +175,36 @@ describe('Settings', () => {
     expect(saved.apiKey).toBe('sk-test');
     expect(saved.model).toBe('my-agent');
   });
+
+  it('fills Command Code base URL and picks a model from the fetched list', async () => {
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        data: [
+          { id: 'claude-sonnet-4-6', name: 'Claude Sonnet 4.6', supported_endpoints: ['/messages'] },
+          { id: 'deepseek/deepseek-v4-flash', name: 'DeepSeek V4 Flash', supported_endpoints: ['/chat/completions'] }
+        ]
+      })
+    }));
+    const origFetch = globalThis.fetch;
+    globalThis.fetch = fetchMock;
+    try {
+      render(<App words={words} />);
+      fireEvent.click(screen.getByRole('tab', { name: /Cài đặt/ }));
+      const dlg = screen.getByRole('main');
+      fireEvent.change(within(dlg).getByLabelText('Nhà cung cấp'), { target: { value: 'commandcode' } });
+      expect(within(dlg).getByLabelText('Base URL')).toHaveValue('https://api.commandcode.ai/provider/v1');
+      fireEvent.click(within(dlg).getByRole('button', { name: /Tải danh sách model/ }));
+      const picker = await within(dlg).findByLabelText('Chọn model từ danh sách');
+      fireEvent.change(within(dlg).getByLabelText('Lọc model'), { target: { value: 'claude' } });
+      expect(Array.from(picker.options).map((o) => o.value).filter(Boolean)).toEqual(['claude-sonnet-4-6']);
+      fireEvent.change(picker, { target: { value: 'claude-sonnet-4-6' } });
+      expect(within(dlg).getByLabelText('Model')).toHaveValue('claude-sonnet-4-6');
+    } finally {
+      globalThis.fetch = origFetch;
+    }
+  });
 });
 
 describe('Notebook', () => {

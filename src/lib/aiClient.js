@@ -2,6 +2,7 @@
 // POST {baseUrl}/chat/completions and GET {baseUrl}/models.
 
 export const PRESETS = [
+  { id: 'commandcode', name: 'Command Code', baseUrl: 'https://api.commandcode.ai/provider/v1', model: 'deepseek/deepseek-v4-flash', sttModel: '' },
   { id: 'groq', name: 'Groq (miễn phí, nhanh)', baseUrl: 'https://api.groq.com/openai/v1', model: 'llama-3.3-70b-versatile', sttModel: 'whisper-large-v3' },
   { id: 'openai', name: 'OpenAI', baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini', sttModel: 'whisper-1' },
   { id: 'gemini', name: 'Google Gemini', baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-2.0-flash', sttModel: '' },
@@ -18,9 +19,31 @@ export function normalizeBaseUrl(url) {
   return String(url || '')
     .trim()
     .replace(/\/+$/, '')
-    .replace(/\/chat\/completions$/, '')
+    .replace(/\/(chat\/completions|messages|responses)$/i, '')
     .replace(/\/+$/, '');
 }
+
+export function isCommandCodeUrl(url) {
+  try {
+    const host = new URL(normalizeBaseUrl(url)).hostname.toLowerCase();
+    return host === 'commandcode.ai' || host.endsWith('.commandcode.ai');
+  } catch {
+    return false;
+  }
+}
+
+export function newSessionId() {
+  const c = globalThis.crypto;
+  if (c?.randomUUID) return c.randomUUID();
+  return `cc-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+// Command Code serves Claude models on /messages (Anthropic) and the rest on /chat/completions.
+const anthropicFormat = (base, model, format) => {
+  if (format === 'anthropic') return true;
+  if (format === 'openai') return false;
+  return isCommandCodeUrl(base) && /^claude/i.test(String(model || '').trim());
+};
 
 const authHeaders = (apiKey) => {
   const h = {};
@@ -44,21 +67,75 @@ async function readError(res) {
   return new Error(`Lỗi ${res.status}: ${String(msg).slice(0, 300)}`);
 }
 
+// Anthropic Messages wants the system prompt apart, one turn per role, and a user turn first.
+function toAnthropicBody({ model, messages, temperature, maxTokens = 4096 }) {
+  const systemParts = [];
+  const turns = [];
+  for (const m of messages || []) {
+    if (!m) continue;
+    const content = String(m.content ?? '');
+    if (m.role === 'system') {
+      if (content) systemParts.push(content);
+      continue;
+    }
+    const role = m.role === 'assistant' || m.role === 'ai' ? 'assistant' : 'user';
+    const last = turns[turns.length - 1];
+    if (last && last.role === role) last.content += `\n\n${content}`;
+    else turns.push({ role, content });
+  }
+  if (turns[0]?.role === 'assistant') {
+    systemParts.push(`Lời chào mở đầu của bạn: ${turns.shift().content}`);
+  }
+  if (!turns.length) turns.push({ role: 'user', content: 'Tiếp tục cuộc trò chuyện.' });
+  const body = { model, max_tokens: maxTokens, messages: turns };
+  const system = systemParts.join('\n\n');
+  if (system) body.system = system;
+  if (typeof temperature === 'number') body.temperature = temperature;
+  return body;
+}
+
+const anthropicText = (data) => {
+  if (typeof data?.content === 'string') return data.content;
+  if (Array.isArray(data?.content)) {
+    return data.content
+      .filter((b) => b && b.type === 'text' && typeof b.text === 'string')
+      .map((b) => b.text)
+      .join('');
+  }
+  return data?.choices?.[0]?.message?.content ?? '';
+};
+
 export async function chatCompletion({
   baseUrl,
   apiKey,
   model,
   messages,
   temperature = 0.7,
+  sessionId,
+  format,
   fetchImpl = globalThis.fetch,
   signal
 }) {
   const base = normalizeBaseUrl(baseUrl);
   if (!base) throw new Error('Chưa nhập Base URL');
   if (!model) throw new Error('Chưa chọn model');
+  const headers = { 'Content-Type': 'application/json', ...authHeaders(apiKey) };
+  if (isCommandCodeUrl(base)) {
+    headers['CommandCode-Session-Id'] = String(sessionId || newSessionId()).trim().slice(0, 256) || newSessionId();
+  }
+  if (anthropicFormat(base, model, format)) {
+    const res = await fetchImpl(`${base}/messages`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(toAnthropicBody({ model, messages, temperature })),
+      signal
+    });
+    if (!res.ok) throw await readError(res);
+    return anthropicText(await res.json());
+  }
   const res = await fetchImpl(`${base}/chat/completions`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...authHeaders(apiKey) },
+    headers,
     body: JSON.stringify({ model, messages, temperature }),
     signal
   });
@@ -67,16 +144,27 @@ export async function chatCompletion({
   return data?.choices?.[0]?.message?.content ?? '';
 }
 
-export async function listModels({ baseUrl, apiKey, fetchImpl = globalThis.fetch }) {
+export async function listModelDetails({ baseUrl, apiKey, fetchImpl = globalThis.fetch }) {
   const base = normalizeBaseUrl(baseUrl);
   if (!base) throw new Error('Chưa nhập Base URL');
   const res = await fetchImpl(`${base}/models`, { headers: authHeaders(apiKey) });
   if (!res.ok) throw await readError(res);
   const data = await res.json();
-  return (data?.data || data?.models || [])
-    .map((m) => m.id || m.name)
+  const raw = Array.isArray(data) ? data : data?.data || data?.models || [];
+  return (Array.isArray(raw) ? raw : [])
+    .map((m) => {
+      if (typeof m === 'string') return { id: m, name: m, endpoints: [] };
+      const id = m?.id || m?.name;
+      if (!id) return null;
+      const endpoints = Array.isArray(m.supported_endpoints) ? m.supported_endpoints : [];
+      return { id, name: m.name || id, endpoints: endpoints.filter((e) => typeof e === 'string') };
+    })
     .filter(Boolean)
-    .sort();
+    .sort((a, b) => a.id.localeCompare(b.id));
+}
+
+export async function listModels(opts) {
+  return (await listModelDetails(opts)).map((m) => m.id);
 }
 
 // Speech-to-text through OpenAI-style /audio/transcriptions (Whisper).

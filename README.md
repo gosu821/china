@@ -48,11 +48,13 @@ Nói xong, câu chưa gửi ngay. App hiện lại câu kèm pinyin để bạn 
 ## Cài AI (⚙)
 
 Dùng được mọi API theo chuẩn OpenAI:
-- **Base URL**: ví dụ `https://api.openai.com/v1`. App gọi `{Base URL}/chat/completions` và `{Base URL}/models`.
+- **Base URL**: ví dụ `https://api.commandcode.ai/provider/v1`. App gọi `{Base URL}/chat/completions` và `{Base URL}/models`.
 - **API Key**: gửi dạng `Authorization: Bearer ...`. Để trống nếu dùng AI chạy trên máy (Ollama) hoặc proxy không cần key.
-- **Model**: gõ tên model, hoặc bấm "Tải danh sách model" để chọn.
+- **Model**: gõ tên model, hoặc bấm "Tải danh sách model" để lọc và chọn.
 
-Có sẵn mẫu cho Groq, OpenAI, Gemini, OpenRouter, DeepSeek, Ollama, hoặc chọn Tùy chỉnh cho AI agent riêng.
+Có sẵn mẫu cho Command Code, Groq, OpenAI, Gemini, OpenRouter, DeepSeek, Ollama, hoặc chọn Tùy chỉnh cho AI agent riêng.
+
+**Command Code:** chọn mẫu Command Code, dán API key tạo trong Studio, bấm "Tải danh sách model" rồi chọn. App tự gửi `CommandCode-Session-Id` (mỗi cuộc trò chuyện một mã, bấm "Mới" trong màn Nói để tạo cuộc mới) và tự dùng `/messages` cho model Claude, các model khác dùng `/chat/completions`.
 
 **Lưu ý:** app gọi API thẳng từ trình duyệt. Nhà cung cấp hoặc agent của bạn phải cho phép CORS.
 
